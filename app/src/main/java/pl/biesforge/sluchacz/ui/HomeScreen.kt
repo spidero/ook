@@ -1,0 +1,224 @@
+package pl.biesforge.sluchacz.ui
+
+import android.content.Intent
+import android.provider.Settings as AndroidSettings
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.media3.session.MediaController
+import pl.biesforge.sluchacz.App
+import pl.biesforge.sluchacz.data.Settings
+import pl.biesforge.sluchacz.data.Source
+import pl.biesforge.sluchacz.playback.Books
+import pl.biesforge.sluchacz.playback.PlayerCache
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HomeScreen(
+    controller: MediaController?,
+    onAddSource: () -> Unit,
+    onEditSource: (String) -> Unit,
+    onOpenSource: (Source) -> Unit,
+    onOpenPlayer: () -> Unit,
+) {
+    val sources by App.sources.sources.collectAsState()
+    val recent by App.progress.recent.collectAsState()
+    var showSettings by remember { mutableStateOf(false) }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Słuchacz") },
+                actions = {
+                    IconButton(onClick = { showSettings = true }) { Icon(Icons.Default.Settings, "Ustawienia") }
+                },
+            )
+        },
+        floatingActionButton = {
+            FloatingActionButton(onClick = onAddSource) { Icon(Icons.Default.Add, "Dodaj źródło") }
+        },
+    ) { pad ->
+        LazyColumn(Modifier.fillMaxSize().padding(pad)) {
+            if (recent.isNotEmpty()) {
+                item { SectionHeader("Ostatnio słuchane") }
+                items(recent.take(6), key = { "r" + it.key }) { b ->
+                    ListItem(
+                        headlineContent = { Text(b.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        supportingContent = {
+                            Text("Rozdział ${b.index + 1}/${b.files.size} · ${formatTime(b.positionMs)}")
+                        },
+                        leadingContent = { Icon(Icons.Default.MenuBook, null) },
+                        trailingContent = {
+                            IconButton(onClick = { App.progress.delete(b.key) }) {
+                                Icon(Icons.Default.Close, "Usuń z listy")
+                            }
+                        },
+                        modifier = Modifier.clickable(enabled = controller != null) {
+                            controller?.let { Books.play(it, b); onOpenPlayer() }
+                        },
+                    )
+                }
+                item { HorizontalDivider() }
+            }
+
+            item { SectionHeader("Źródła") }
+            if (sources.isEmpty()) {
+                item {
+                    Text(
+                        "Dodaj źródło (+): serwer HTTP z listingiem katalogów albo FTP. " +
+                            "Każdy katalog z plikami audio to jedna książka.",
+                        modifier = Modifier.padding(16.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+            items(sources, key = { it.id }) { s ->
+                ListItem(
+                    headlineContent = { Text(s.name) },
+                    supportingContent = { Text("${s.type.label} · ${s.url}", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    leadingContent = { Icon(Icons.Default.Cloud, null) },
+                    trailingContent = {
+                        IconButton(onClick = { onEditSource(s.id) }) { Icon(Icons.Default.Edit, "Edytuj") }
+                    },
+                    modifier = Modifier.clickable { onOpenSource(s) },
+                )
+            }
+            item { Spacer(Modifier.height(88.dp)) }
+        }
+    }
+
+    if (showSettings) SettingsDialog(onDismiss = { showSettings = false })
+}
+
+@Composable
+fun SectionHeader(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
+    )
+}
+
+@Composable
+private fun SettingsDialog(onDismiss: () -> Unit) {
+    val ctx = LocalContext.current
+    var sizeText by remember { mutableStateOf(Settings.cacheSizeMb(ctx).toString()) }
+    var used by remember { mutableLongStateOf(PlayerCache.usedBytes(ctx)) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Ustawienia") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = sizeText,
+                    onValueChange = { sizeText = it.filter(Char::isDigit) },
+                    label = { Text("Maks. rozmiar cache (MB)") },
+                    supportingText = { Text("Zmiana działa po ponownym uruchomieniu aplikacji") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                )
+                Text("Zajęte: ${formatBytes(used)}")
+                OutlinedButton(onClick = { PlayerCache.clear(ctx); used = PlayerCache.usedBytes(ctx) }) {
+                    Text("Wyczyść cache")
+                }
+                OutlinedButton(onClick = {
+                    ctx.startActivity(
+                        Intent(AndroidSettings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                }) { Text("Optymalizacja baterii…") }
+                Text(
+                    "Jeśli telefon ubija odtwarzanie przy zgaszonym ekranie (Xiaomi, Huawei, Samsung), " +
+                        "wyłącz dla Słuchacza optymalizację baterii.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                sizeText.toLongOrNull()?.let { Settings.setCacheSizeMb(ctx, it) }
+                onDismiss()
+            }) { Text("Zapisz") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Anuluj") } },
+    )
+}
+
+@Composable
+fun MiniPlayer(controller: MediaController?, s: PlayerSnapshot, onClick: () -> Unit) {
+    Surface(tonalElevation = 6.dp, modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+        Column {
+            LinearProgressIndicator(
+                progress = { if (s.duration > 0) s.position.toFloat() / s.duration else 0f },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(s.book, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        s.error ?: s.title,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (s.error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                IconButton(onClick = { controller?.togglePlay() }) {
+                    Icon(if (s.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, "Odtwórz/pauza")
+                }
+            }
+        }
+    }
+}
