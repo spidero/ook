@@ -111,7 +111,11 @@ fun EditSourceScreen(id: String?, onDone: () -> Unit) {
                 },
                 actions = {
                     if (existing != null) {
-                        IconButton(onClick = { App.sources.delete(existing.id); onDone() }) {
+                        IconButton(onClick = {
+                            App.progress.deleteForSource(existing.id)
+                            App.sources.delete(existing.id)
+                            onDone()
+                        }) {
                             Icon(Icons.Default.Delete, stringResource(R.string.action_delete))
                         }
                     }

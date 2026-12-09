@@ -67,6 +67,21 @@ class ProgressRepository(context: Context) {
         _recent.value = loadRecent()
     }
 
+    @Synchronized
+    fun deleteForSource(sourceId: String) {
+        val keys = prefs.all.mapNotNull { (key, value) ->
+            (value as? String)?.let { parse(key, it) }
+                ?.takeIf { it.sourceId == sourceId }
+                ?.key
+        }
+        if (keys.isEmpty()) return
+
+        prefs.edit().apply {
+            keys.forEach { remove(it) }
+        }.apply()
+        _recent.value = loadRecent()
+    }
+
     fun last(): BookProgress? = _recent.value.firstOrNull()
 
     private fun write(p: BookProgress) {
