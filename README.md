@@ -1,4 +1,4 @@
-# Słuchacz – odtwarzacz audiobooków z własnych serwerów (Android)
+# Ook Audiobook player – odtwarzacz audiobooków z własnych serwerów (Android)
 
 Prosty odtwarzacz audiobooków, który gra przy wyłączonym ekranie i czyta pliki z **twoich** źródeł:
 
