@@ -1,4 +1,4 @@
-package pl.biesforge.sluchacz.playback
+package pl.biesforge.ook.playback
 
 import android.app.PendingIntent
 import android.content.Intent
@@ -30,13 +30,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
-import pl.biesforge.sluchacz.App
-import pl.biesforge.sluchacz.data.Settings
-import pl.biesforge.sluchacz.ui.MainActivity
+import pl.biesforge.ook.App
+import pl.biesforge.ook.data.Settings
+import pl.biesforge.ook.ui.MainActivity
 
 /** Stan wyłącznika czasowego – czytany przez UI (ten sam proces). */
 object SleepTimer {
-    const val CMD = "pl.biesforge.sluchacz.SLEEP"
+    const val CMD = "pl.biesforge.ook.SLEEP"
     const val ARG_MINUTES = "minutes"
     /** Wartość specjalna: zatrzymaj na końcu bieżącego rozdziału. */
     const val END_OF_CHAPTER = -1

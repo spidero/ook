@@ -1,4 +1,4 @@
-package pl.biesforge.sluchacz.ui
+package pl.biesforge.ook.ui
 
 import android.content.Intent
 import android.provider.Settings as AndroidSettings
@@ -61,12 +61,12 @@ import androidx.media3.session.MediaController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import pl.biesforge.sluchacz.App
-import pl.biesforge.sluchacz.R
-import pl.biesforge.sluchacz.data.Settings
-import pl.biesforge.sluchacz.data.Source
-import pl.biesforge.sluchacz.playback.Books
-import pl.biesforge.sluchacz.playback.PlayerCache
+import pl.biesforge.ook.App
+import pl.biesforge.ook.R
+import pl.biesforge.ook.data.Settings
+import pl.biesforge.ook.data.Source
+import pl.biesforge.ook.playback.Books
+import pl.biesforge.ook.playback.PlayerCache
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

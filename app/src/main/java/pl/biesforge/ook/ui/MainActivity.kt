@@ -1,4 +1,4 @@
-package pl.biesforge.sluchacz.ui
+package pl.biesforge.ook.ui
 
 import android.Manifest
 import android.content.ComponentName
@@ -29,7 +29,7 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.launch
-import pl.biesforge.sluchacz.playback.PlaybackService
+import pl.biesforge.ook.playback.PlaybackService
 
 sealed interface Screen {
     data object Home : Screen

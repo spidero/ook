@@ -1,14 +1,14 @@
-package pl.biesforge.sluchacz.playback
+package pl.biesforge.ook.playback
 
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.media3.datasource.DataSpec
-import pl.biesforge.sluchacz.App
-import pl.biesforge.sluchacz.data.Source
-import pl.biesforge.sluchacz.remote.CoverFiles
-import pl.biesforge.sluchacz.remote.Remote
+import pl.biesforge.ook.App
+import pl.biesforge.ook.data.Source
+import pl.biesforge.ook.remote.CoverFiles
+import pl.biesforge.ook.remote.Remote
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.security.MessageDigest
@@ -33,7 +33,7 @@ object ArtworkStore {
     private fun resolveLocked(context: Context, source: Source, bookKey: String, folder: String, preferredPath: String?): String? {
         if (preferredPath == EMBEDDED) return EMBEDDED.takeIf { fileForBook(context, bookKey).isFile }
         val selected = preferredPath?.let { path ->
-            pl.biesforge.sluchacz.remote.RemoteEntry(path.substringAfterLast('/'), path, false)
+            pl.biesforge.ook.remote.RemoteEntry(path.substringAfterLast('/'), path, false)
         } ?: runCatching {
             CoverFiles.choose(Remote.browser(source).list(source, folder))
         }.getOrNull()

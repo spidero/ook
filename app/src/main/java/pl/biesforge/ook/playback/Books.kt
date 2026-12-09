@@ -1,4 +1,4 @@
-package pl.biesforge.sluchacz.playback
+package pl.biesforge.ook.playback
 
 import android.content.Context
 import android.os.Bundle
@@ -13,9 +13,9 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import pl.biesforge.sluchacz.App
-import pl.biesforge.sluchacz.data.BookProgress
-import pl.biesforge.sluchacz.data.Source
+import pl.biesforge.ook.App
+import pl.biesforge.ook.data.BookProgress
+import pl.biesforge.ook.data.Source
 import kotlin.coroutines.cancellation.CancellationException
 
 object Books {

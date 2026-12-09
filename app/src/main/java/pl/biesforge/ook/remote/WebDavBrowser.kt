@@ -1,4 +1,4 @@
-package pl.biesforge.sluchacz.remote
+package pl.biesforge.ook.remote
 
 import android.net.Uri
 import android.util.Xml
@@ -6,7 +6,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import pl.biesforge.sluchacz.data.Source
+import pl.biesforge.ook.data.Source
 import java.io.IOException
 import java.io.StringReader
 import java.net.URL

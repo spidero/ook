@@ -1,9 +1,9 @@
-package pl.biesforge.sluchacz.remote
+package pl.biesforge.ook.remote
 
 import android.net.Uri
 import android.util.Base64
-import pl.biesforge.sluchacz.data.Source
-import pl.biesforge.sluchacz.data.SourceType
+import pl.biesforge.ook.data.Source
+import pl.biesforge.ook.data.SourceType
 
 data class RemoteEntry(
     val name: String,

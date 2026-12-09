@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "pl.biesforge.sluchacz"
+    namespace = "pl.biesforge.ook"
     compileSdk = 35
 
     defaultConfig {

@@ -1,4 +1,4 @@
-package pl.biesforge.sluchacz.ui
+package pl.biesforge.ook.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,7 +34,7 @@ fun snapshotOf(p: Player): PlayerSnapshot {
         title = md.title?.toString().orEmpty(),
         book = md.albumTitle?.toString().orEmpty(),
         bookKey = p.currentMediaItem?.mediaMetadata?.extras
-            ?.getString(pl.biesforge.sluchacz.playback.Books.EXTRA_BOOK_KEY),
+            ?.getString(pl.biesforge.ook.playback.Books.EXTRA_BOOK_KEY),
         index = p.currentMediaItemIndex,
         count = p.mediaItemCount,
         position = p.currentPosition.coerceAtLeast(0),

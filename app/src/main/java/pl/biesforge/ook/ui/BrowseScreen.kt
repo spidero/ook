@@ -1,4 +1,4 @@
-package pl.biesforge.sluchacz.ui
+package pl.biesforge.ook.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -49,17 +49,17 @@ import androidx.compose.ui.unit.dp
 import androidx.media3.session.MediaController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import pl.biesforge.sluchacz.App
-import pl.biesforge.sluchacz.R
-import pl.biesforge.sluchacz.data.SourceType
-import pl.biesforge.sluchacz.playback.BookDownloader
-import pl.biesforge.sluchacz.playback.Books
-import pl.biesforge.sluchacz.playback.PlayerCache
-import pl.biesforge.sluchacz.playback.SourceUris
-import pl.biesforge.sluchacz.remote.Remote
-import pl.biesforge.sluchacz.remote.RemoteEntry
-import pl.biesforge.sluchacz.remote.AudioFiles
-import pl.biesforge.sluchacz.remote.CoverFiles
+import pl.biesforge.ook.App
+import pl.biesforge.ook.R
+import pl.biesforge.ook.data.SourceType
+import pl.biesforge.ook.playback.BookDownloader
+import pl.biesforge.ook.playback.Books
+import pl.biesforge.ook.playback.PlayerCache
+import pl.biesforge.ook.playback.SourceUris
+import pl.biesforge.ook.remote.Remote
+import pl.biesforge.ook.remote.RemoteEntry
+import pl.biesforge.ook.remote.AudioFiles
+import pl.biesforge.ook.remote.CoverFiles
 
 private data class BrowseListing(val sourceId: String, val path: String, val reload: Int, val entries: List<RemoteEntry>)
 

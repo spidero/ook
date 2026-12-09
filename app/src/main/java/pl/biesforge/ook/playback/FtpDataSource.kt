@@ -1,12 +1,12 @@
-package pl.biesforge.sluchacz.playback
+package pl.biesforge.ook.playback
 
 import android.net.Uri
 import androidx.media3.common.C
 import androidx.media3.datasource.BaseDataSource
 import androidx.media3.datasource.DataSpec
 import org.apache.commons.net.ftp.FTPClient
-import pl.biesforge.sluchacz.data.Source
-import pl.biesforge.sluchacz.remote.Ftp
+import pl.biesforge.ook.data.Source
+import pl.biesforge.ook.remote.Ftp
 import java.io.IOException
 import java.io.InputStream
 
