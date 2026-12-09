@@ -18,6 +18,12 @@ A book is a directory of audio files. Ook supports common formats including MP3,
 - Cover art from folder images or embedded in MP3/M4B files
 - HTTP Basic/Bearer authentication and FTP/FTPS credentials
 
+## Screenshots
+
+![Ook home screen on Android](docs/screenshots/home.png)
+
+![Ook home screen in landscape](docs/screenshots/home-landscape.png)
+
 ## Requirements
 
 Android 8.0 (API 26) or newer. To build the app, open this project in Android Studio and run it. Command-line setup and server configuration are in [Development and server setup](docs/development.md).

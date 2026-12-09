@@ -2,10 +2,9 @@
 
 ## Build
 
-Requirements: Android Studio (Ladybug or newer), or JDK 17, Android SDK 35 and Gradle 8.11.1 or newer.
+Requirements: Android Studio (Ladybug or newer), or JDK 17 and Android SDK 35. The included Gradle Wrapper downloads Gradle 8.11.1.
 
 ```bash
-gradle wrapper        # one-time setup if the Gradle wrapper is not present
 ./gradlew assembleDebug
 adb install app/build/outputs/apk/debug/app-debug.apk
 ```
@@ -34,6 +33,14 @@ location /audiobooks/ {
 ```
 
 Apache (`Options +Indexes`), Caddy (`file_server browse`), lighttpd and `python3 -m http.server` can also provide listings.
+
+### When you cannot change server configuration
+
+If PHP is enabled and the server already serves `index.php` as a directory index, copy [this example](examples/index.php) into every audiobook directory. Enter the ordinary directory URL in Ook, for example `https://example.com/audiobooks/`. Each subdirectory needs the script too, unless the host already routes directory requests to a shared PHP script.
+
+The example lists subdirectories and supported audio/cover files, sorts them naturally, skips hidden files and symbolic links, and escapes names for safe HTML output.
+
+Release signing and Play Console setup are described in [Play release](release.md).
 
 ## Covers
 
