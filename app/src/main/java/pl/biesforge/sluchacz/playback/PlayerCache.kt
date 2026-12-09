@@ -35,11 +35,13 @@ object PlayerCache {
         return SimpleCache(dir, LeastRecentlyUsedCacheEvictor(maxBytes), StandaloneDatabaseProvider(ctx))
     }
 
+    fun cacheDataSourceFactory(ctx: Context): CacheDataSource.Factory = CacheDataSource.Factory()
+        .setCache(get(ctx))
+        .setUpstreamDataSourceFactory(SourceDataSource.Factory(App.sources))
+        .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+
     fun dataSourceFactory(ctx: Context): DataSource.Factory {
-        val cacheFactory = CacheDataSource.Factory()
-            .setCache(get(ctx))
-            .setUpstreamDataSourceFactory(SourceDataSource.Factory(App.sources))
-            .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+        val cacheFactory = cacheDataSourceFactory(ctx)
         return RoutingDataSource.Factory(App.sources, cacheFactory, SourceDataSource.Factory(App.sources))
     }
 
