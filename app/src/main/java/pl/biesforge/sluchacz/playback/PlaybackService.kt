@@ -117,9 +117,12 @@ class PlaybackService : MediaSessionService() {
             .setCallback(Callback())
             .setBitmapLoader(
                 CacheBitmapLoader(
-                    DataSourceBitmapLoader.Builder(this)
-                        .setDataSourceFactory(DefaultDataSource.Factory(this, SourceDataSource.Factory(App.sources)))
-                        .build(),
+                    DataSourceBitmapLoader(
+                        DataSourceBitmapLoader.DEFAULT_EXECUTOR_SERVICE.get(),
+                        DefaultDataSource.Factory(this, SourceDataSource.Factory(App.sources)),
+                        null,
+                        640,
+                    ),
                 ),
             )
             .build()
