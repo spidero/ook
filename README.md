@@ -2,6 +2,8 @@
 
 Ook is an Android audiobook player for files on your own servers or in a folder on your device. It keeps playing with the screen off and remembers your place in each book.
 
+<p align="center"><img src="docs/artwork/ook-logo.png" width="160" alt="Ook app logo"></p>
+
 ## Sources
 
 - HTTP/HTTPS and WebDAV
@@ -22,9 +24,9 @@ A book is a directory of audio files. Ook supports common formats including MP3,
 
 The library screenshots use fictional sample books and covers.
 
-![Ook library on a phone](docs/screenshots/library-portrait.png)
+<img src="docs/screenshots/library-portrait.png" width="270" alt="Ook library on a phone">
 
-![Ook library in landscape](docs/screenshots/library-landscape.png)
+<img src="docs/screenshots/library-landscape.png" width="640" alt="Ook library in landscape">
 
 ## Requirements
 

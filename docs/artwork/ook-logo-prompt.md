@@ -1,0 +1,7 @@
+# Ook logo
+
+Second Recraft iteration generated on 2026-12-09 with `recraftv4_1_vector`: 4 transparent-background concepts, 80 credits each (320 total). Selected concept 3 for the app icon and logo. The SVG has no background shape; the PNG alpha channel is transparent.
+
+Prompt:
+
+> Create a standalone transparent-background vector logo mark for Ook Audiobook Player: the famous orange orangutan librarian of Discworld, shown as a warm, eccentric book-loving character leaning over an open book. Give him a wonderfully expressive face, unruly fur, round spectacles perched low, one raised brow, and a gently mischievous, absent-minded smile. A few tiny inked sound-wave marks rise from the book. Visual direction: whimsical British comic-fantasy book illustration, wry and lovingly absurd, energetic hand-drawn ink contours, lively cross-hatching, irregular storybook shapes, rich painterly orange fur and warm parchment pages, as if a character emblem escaped from a classic comic fantasy novel cover. Keep the silhouette bold and immediately readable as a small app logo; use expressive asymmetry and crafted details, not generic flat corporate icon art. Isolated character and book only. Absolutely no background, no circle, no colored field, no page or scene behind the character, no white rectangle, no shadow plane, no border, no words, no letters, no watermark. The SVG canvas must remain transparent around all drawn shapes.
