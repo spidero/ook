@@ -17,7 +17,7 @@ For local folders, Ook uses the folder access permission that you grant through 
 
 ## Network connections
 
-Ook connects only to the network sources you add, to list folders, retrieve covers, and stream or cache audio. Your device sends the requests and any credentials you configured to that server. The app publisher does not operate a Ook account service and does not receive this information through Ook.
+Ook connects only to the network sources you add, to list folders, retrieve covers, and stream or cache audio. Your device sends the requests and any credentials you configured to that server. The app publisher does not operate an Ook account service and does not receive this information from the app. The server may be operated by you or by another party; its operator's privacy practices apply to information it receives.
 
 HTTP and FTP connections do not encrypt traffic. A server or network operator may be able to read the requested addresses, audio traffic, and credentials sent over those connections. Use HTTPS, TLS-protected WebDAV, or FTPS when the server supports them.
 
@@ -36,3 +36,45 @@ Ook is not designed specifically for children and does not knowingly collect inf
 ## Changes and contact
 
 This policy may be updated when Ook's data handling changes. For privacy questions, contact: **[enter a monitored email address]**.
+
+---
+
+# Polityka prywatności aplikacji Ook Audiobook Player
+
+**Ostatnia aktualizacja: 9 grudnia 2026 r.**
+
+> Projekt do publikacji. Przed publikacją uzupełnij dane wydawcy i kontakt. Nie wysyłaj tego projektu do Google Play, dopóki te dane i opis przetwarzania nie zostaną sprawdzone.
+
+**Wydawca:** [wpisz osobę lub podmiot widniejący w Google Play]
+
+**Kontakt w sprawach prywatności:** [wpisz monitorowany adres e-mail]
+
+Ook Audiobook Player („Ook”) to aplikacja na Androida do odtwarzania audiobooków z folderów na urządzeniu oraz ze źródeł sieciowych dodanych przez użytkownika.
+
+## Dane przechowywane na urządzeniu
+
+Ook zapisuje podane przez użytkownika nazwy i adresy źródeł, opcjonalne loginy i hasła, pozycję odtwarzania, ustawienia oraz pliki audio i okładki zapisane w pamięci podręcznej. Dane znajdują się w prywatnym katalogu aplikacji. Kopia zapasowa Androida jest wyłączona. Zapisane hasła do źródeł nie są szyfrowane, dlatego osoba mająca dostęp do danych aplikacji na zmodyfikowanym lub zrootowanym urządzeniu może je odczytać.
+
+Dla folderów lokalnych Ook korzysta z uprawnienia do folderu przyznanego przez systemowy selektor Androida. Źródło można usunąć w Ook, a jego uprawnienie odwołać w ustawieniach Androida.
+
+## Połączenia sieciowe
+
+Ook łączy się wyłącznie ze źródłami sieciowymi dodanymi przez użytkownika: pobiera listę folderów, okładki oraz strumieniuje lub zapisuje audio w pamięci podręcznej. Urządzenie wysyła żądania i skonfigurowane dane logowania do wskazanego serwera. Wydawca aplikacji nie prowadzi usługi kont Ook i nie otrzymuje tych informacji z aplikacji. Serwer może należeć do użytkownika albo innego podmiotu; jego operator odpowiada za własne zasady prywatności.
+
+Połączenia HTTP i FTP nie szyfrują ruchu. Serwer lub operator sieci może odczytać żądane adresy, przesyłane audio i dane logowania wysłane tymi połączeniami. Jeśli serwer to obsługuje, używaj HTTPS, szyfrowanego TLS WebDAV albo FTPS.
+
+Ook nie zawiera reklam ani kodu analitycznego i nie wysyła wydawcy statystyk użycia.
+
+## Przechowywanie i usuwanie danych
+
+Źródła, ustawienia i postęp odtwarzania pozostają na urządzeniu do czasu ich usunięcia, wyczyszczenia danych aplikacji lub odinstalowania Ook. Usunięcie źródła usuwa też zapisany postęp i jego cache okładek. Cache audio można wyczyścić w ustawieniach aplikacji. Odinstalowanie Ook usuwa prywatne dane i cache aplikacji.
+
+Ponieważ wydawca nie otrzymuje tych informacji, nie może usunąć danych zapisanych na urządzeniu ani na skonfigurowanym serwerze. W sprawie danych przechowywanych przez serwer skontaktuj się z jego administratorem.
+
+## Dzieci
+
+Ook nie jest aplikacją przeznaczoną specjalnie dla dzieci i nie zbiera świadomie informacji o dzieciach.
+
+## Zmiany i kontakt
+
+Polityka może być aktualizowana, gdy zmieni się sposób przetwarzania danych przez Ook. Pytania dotyczące prywatności kieruj na adres: **[wpisz monitorowany adres e-mail]**.
