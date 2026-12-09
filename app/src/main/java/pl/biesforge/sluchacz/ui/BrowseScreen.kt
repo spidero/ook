@@ -50,6 +50,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import pl.biesforge.sluchacz.App
 import pl.biesforge.sluchacz.R
+import pl.biesforge.sluchacz.data.SourceType
 import pl.biesforge.sluchacz.playback.BookDownloader
 import pl.biesforge.sluchacz.playback.Books
 import pl.biesforge.sluchacz.playback.PlayerCache
@@ -88,13 +89,21 @@ fun BrowseScreen(
         val result = withContext(Dispatchers.IO) {
             runCatching {
                 val list = Remote.browser(source).list(source, path)
-                val c = list.filter { !it.isDir && PlayerCache.isFullyCached(ctx, SourceUris.of(source.id, it.path)) }
-                    .map { it.path }.toSet()
+                val c = if (source.type == SourceType.LOCAL) {
+                    list.filter { !it.isDir }.map { it.path }.toSet()
+                } else {
+                    list.filter { !it.isDir && PlayerCache.isFullyCached(ctx, SourceUris.of(source.id, it.path)) }
+                        .map { it.path }.toSet()
+                }
                 list to c
             }
         }
         result.onSuccess { (l, c) -> entries = l; cached = c }
             .onFailure { e ->
+                if (source.type == SourceType.LOCAL) {
+                    error = e.message ?: e.javaClass.simpleName
+                    return@LaunchedEffect
+                }
                 // Offline: jeśli książka była już słuchana, pokaż pliki z zapamiętanej listy (z cache).
                 val p = App.progress.get(bookKey)
                 if (p != null) {
@@ -152,31 +161,35 @@ fun BrowseScreen(
                             )
                         }
                     }
-                    val dl = download?.takeIf { it.bookKey == bookKey }
-                    when {
-                        dl != null && dl.running -> {
-                            Text(stringResource(R.string.downloading_progress, dl.done + 1, dl.total, formatBytes(dl.currentBytes)))
-                            LinearProgressIndicator(
-                                progress = { dl.done.toFloat() / dl.total },
-                                modifier = Modifier.fillMaxWidth(),
+                    if (source.type == SourceType.LOCAL) {
+                        Text(stringResource(R.string.local_folder_available), color = MaterialTheme.colorScheme.secondary)
+                    } else {
+                        val dl = download?.takeIf { it.bookKey == bookKey }
+                        when {
+                            dl != null && dl.running -> {
+                                Text(stringResource(R.string.downloading_progress, dl.done + 1, dl.total, formatBytes(dl.currentBytes)))
+                                LinearProgressIndicator(
+                                    progress = { dl.done.toFloat() / dl.total },
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                                TextButton(onClick = { BookDownloader.cancel() }) { Text(stringResource(R.string.download_cancel)) }
+                            }
+                            cached.size == files.size -> Text(
+                                stringResource(R.string.full_book_cached),
+                                color = MaterialTheme.colorScheme.secondary,
                             )
-                            TextButton(onClick = { BookDownloader.cancel() }) { Text(stringResource(R.string.download_cancel)) }
-                        }
-                        cached.size == files.size -> Text(
-                            stringResource(R.string.full_book_cached),
-                            color = MaterialTheme.colorScheme.secondary,
-                        )
-                        else -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(onClick = {
-                                App.progress.saveBook(bookKey, source.id, path, Books.titleOf(source, path), filePaths)
-                                BookDownloader.start(ctx, bookKey, filePaths.map { SourceUris.of(source.id, it) })
-                            }) {
-                                Icon(Icons.Default.Download, null)
-                                Text(" " + stringResource(R.string.download_to_cache, cached.size, files.size))
+                            else -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(onClick = {
+                                    App.progress.saveBook(bookKey, source.id, path, Books.titleOf(source, path), filePaths)
+                                    BookDownloader.start(ctx, bookKey, filePaths.map { SourceUris.of(source.id, it) })
+                                }) {
+                                    Icon(Icons.Default.Download, null)
+                                    Text(" " + stringResource(R.string.download_to_cache, cached.size, files.size))
+                                }
                             }
                         }
+                        dl?.error?.let { Text(stringResource(R.string.download_error, it), color = MaterialTheme.colorScheme.error) }
                     }
-                    dl?.error?.let { Text(stringResource(R.string.download_error, it), color = MaterialTheme.colorScheme.error) }
                 }
             }
 
@@ -203,7 +216,7 @@ fun BrowseScreen(
                                 },
                                 supportingContent = if (e.size > 0) ({ Text(formatBytes(e.size)) }) else null,
                                 leadingContent = { Icon(Icons.Default.AudioFile, null) },
-                                trailingContent = if (e.path in cached) ({ Icon(Icons.Default.CloudDone, stringResource(R.string.in_cache)) }) else null,
+                                trailingContent = if (source.type != SourceType.LOCAL && e.path in cached) ({ Icon(Icons.Default.CloudDone, stringResource(R.string.in_cache)) }) else null,
                                 modifier = Modifier.clickable(enabled = controller != null) {
                                     controller?.let { Books.play(it, source, path, filePaths, fileIdx); onPlaying() }
                                 },

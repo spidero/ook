@@ -9,6 +9,7 @@ enum class SourceType(val label: String, val scheme: String) {
     WEBDAV("WebDAV", "dav"),
     FTP("FTP", "ftp"),
     FTPS("FTPS", "ftps"),
+    LOCAL("Local folder", "content"),
 }
 
 /**
@@ -32,6 +33,7 @@ data class Source(
     /** Ścieżka startowa (zdekodowana), zawsze zakończona "/". */
     val rootPath: String
         get() {
+            if (type == SourceType.LOCAL) return "/"
             val p = uri.path.orEmpty().ifEmpty { "/" }
             return if (p.endsWith("/")) p else "$p/"
         }
@@ -56,6 +58,7 @@ data class Source(
         fun normalizeUrl(type: SourceType, raw: String): String {
             val t = raw.trim()
             if (t.isEmpty()) return t
+            if (type == SourceType.LOCAL) return t
             val withScheme = if ("://" in t) t else "${type.scheme}://$t"
             return if (type == SourceType.WEBDAV) {
                 when {

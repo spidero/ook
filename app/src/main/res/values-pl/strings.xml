@@ -31,11 +31,14 @@
     <string name="source_new">Nowe źródło</string>
     <string name="source_edit">Edytuj źródło</string>
     <string name="source_default_name">Źródło</string>
+    <string name="source_type_local">Folder lokalny</string>
     <string name="source_name">Nazwa</string>
     <string name="source_url">Adres</string>
     <string name="source_url_hint_http">https://serwer.pl/audiobooki/</string>
     <string name="source_url_hint_webdav">davs://serwer.pl/audiobooki/</string>
     <string name="source_url_hint_ftp">ftp://192.168.1.10:21/audiobooki</string>
+    <string name="source_select_local_folder">Wybierz folder lokalny</string>
+    <string name="source_local_folder_selected">Wybrano: %1$s</string>
     <string name="source_user">Login (opcjonalnie)</string>
     <string name="source_password_or_token">Hasło / token Bearer</string>
     <string name="source_password">Hasło</string>
@@ -44,6 +47,8 @@
     <string name="source_hint_webdav">Listowanie katalogu WebDAV przez PROPFIND. Użyj dav:// dla HTTP lub davs:// dla HTTPS. Login+hasło = HTTP Basic; samo hasło bez loginu = token Bearer.</string>
     <string name="source_hint_ftp">Zwykły FTP – hasło leci otwartym tekstem, używaj w sieci domowej/VPN.</string>
     <string name="source_hint_ftps">FTP z szyfrowaniem TLS (explicit, AUTH TLS).</string>
+    <string name="source_hint_local">Wybierz folder na tym urządzeniu. Pliki pozostają na miejscu i nie są kopiowane do cache audio.</string>
+    <string name="local_folder_available">Dostępne lokalnie i offline</string>
     <string name="source_test">Testuj</string>
     <string name="source_connecting">Łączenie…</string>
     <string name="source_test_ok">OK – katalogów: %1$d, plików audio: %2$d</string>

@@ -1,5 +1,9 @@
 package pl.biesforge.sluchacz.ui
 
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -44,6 +48,7 @@ import pl.biesforge.sluchacz.App
 import pl.biesforge.sluchacz.R
 import pl.biesforge.sluchacz.data.Source
 import pl.biesforge.sluchacz.data.SourceType
+import pl.biesforge.sluchacz.remote.LocalBrowser
 import pl.biesforge.sluchacz.remote.Remote
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -57,14 +62,41 @@ fun EditSourceScreen(id: String?, onDone: () -> Unit) {
     var password by remember { mutableStateOf(existing?.password ?: "") }
     var passive by remember { mutableStateOf(existing?.ftpPassive ?: true) }
     var testResult by remember { mutableStateOf<String?>(null) }
+    var localFolderName by remember { mutableStateOf("") }
     var testing by remember { mutableStateOf(false) }
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
 
+    val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { treeUri ->
+        if (treeUri != null) {
+            runCatching {
+                ctx.contentResolver.takePersistableUriPermission(treeUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }.onSuccess {
+                url = treeUri.toString()
+                testResult = null
+            }.onFailure { error ->
+                url = ""
+                localFolderName = ""
+                testResult = error.message ?: error.javaClass.simpleName
+            }
+        }
+    }
+
+    androidx.compose.runtime.LaunchedEffect(type, url) {
+        if (type == SourceType.LOCAL && url.startsWith("content://")) {
+            localFolderName = withContext(Dispatchers.IO) {
+                runCatching { LocalBrowser.rootName(ctx, Uri.parse(url)) }.getOrNull().orEmpty()
+            }
+        }
+    }
+
     fun build(): Source {
         val u = Source.normalizeUrl(type, url)
         val base = Source(
-            name = name.ifBlank { android.net.Uri.parse(u).host ?: ctx.getString(R.string.source_default_name) },
+            name = name.ifBlank {
+                if (type == SourceType.LOCAL) localFolderName.ifBlank { ctx.getString(R.string.source_default_name) }
+                else Uri.parse(u).host ?: ctx.getString(R.string.source_default_name)
+            },
             type = type, url = u, user = user.trim(), password = password, ftpPassive = passive,
         )
         return if (existing != null) base.copy(id = existing.id) else base
@@ -93,39 +125,68 @@ fun EditSourceScreen(id: String?, onDone: () -> Unit) {
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SourceType.entries.forEach { t ->
-                    FilterChip(selected = type == t, onClick = { type = t }, label = { Text(t.label) })
+                    FilterChip(
+                        selected = type == t,
+                        onClick = {
+                            if (type != t && t == SourceType.LOCAL) {
+                                user = ""
+                                password = ""
+                            }
+                            if (type == SourceType.LOCAL && t != SourceType.LOCAL) {
+                                url = ""
+                                localFolderName = ""
+                            } else if (t == SourceType.LOCAL && !url.startsWith("content://")) {
+                                url = ""
+                            }
+                            type = t
+                            testResult = null
+                        },
+                        label = {
+                            Text(if (t == SourceType.LOCAL) stringResource(R.string.source_type_local) else t.label)
+                        },
+                    )
                 }
             }
             OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.source_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(
-                url, { url = it },
-                label = { Text(stringResource(R.string.source_url)) },
-                placeholder = {
-                    Text(stringResource(when (type) {
-                        SourceType.HTTP -> R.string.source_url_hint_http
-                        SourceType.WEBDAV -> R.string.source_url_hint_webdav
-                        SourceType.FTP, SourceType.FTPS -> R.string.source_url_hint_ftp
-                    }))
-                },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(
-                user, { user = it },
-                label = { Text(stringResource(R.string.source_user)) },
-                singleLine = true, modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(
-                password, { password = it },
-                label = {
-                    Text(stringResource(if ((type == SourceType.HTTP || type == SourceType.WEBDAV) && user.isBlank()) R.string.source_password_or_token else R.string.source_password))
-                },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                modifier = Modifier.fillMaxWidth(),
-            )
+            if (type == SourceType.LOCAL) {
+                OutlinedButton(onClick = { folderPicker.launch(url.takeIf { it.startsWith("content://") }?.let(Uri::parse)) }) {
+                    Text(stringResource(R.string.source_select_local_folder))
+                }
+                if (url.isNotBlank()) {
+                    Text(stringResource(R.string.source_local_folder_selected, localFolderName.ifBlank { url }))
+                }
+            } else {
+                OutlinedTextField(
+                    url, { url = it },
+                    label = { Text(stringResource(R.string.source_url)) },
+                    placeholder = {
+                        Text(stringResource(when (type) {
+                            SourceType.HTTP -> R.string.source_url_hint_http
+                            SourceType.WEBDAV -> R.string.source_url_hint_webdav
+                            SourceType.FTP, SourceType.FTPS -> R.string.source_url_hint_ftp
+                            SourceType.LOCAL -> error("Local folder does not use a URL field")
+                        }))
+                    },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    user, { user = it },
+                    label = { Text(stringResource(R.string.source_user)) },
+                    singleLine = true, modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    password, { password = it },
+                    label = {
+                        Text(stringResource(if ((type == SourceType.HTTP || type == SourceType.WEBDAV) && user.isBlank()) R.string.source_password_or_token else R.string.source_password))
+                    },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             if (type == SourceType.FTP || type == SourceType.FTPS) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(passive, { passive = it })
@@ -139,6 +200,7 @@ fun EditSourceScreen(id: String?, onDone: () -> Unit) {
                         SourceType.WEBDAV -> R.string.source_hint_webdav
                         SourceType.FTP -> R.string.source_hint_ftp
                         SourceType.FTPS -> R.string.source_hint_ftps
+                        SourceType.LOCAL -> R.string.source_hint_local
                     },
                 ),
                 style = MaterialTheme.typography.bodySmall,
@@ -146,7 +208,7 @@ fun EditSourceScreen(id: String?, onDone: () -> Unit) {
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedButton(
-                    enabled = !testing && url.isNotBlank(),
+                    enabled = !testing && if (type == SourceType.LOCAL) url.startsWith("content://") else url.isNotBlank(),
                     onClick = {
                         testing = true
                         testResult = ctx.getString(R.string.source_connecting)
@@ -163,7 +225,7 @@ fun EditSourceScreen(id: String?, onDone: () -> Unit) {
                     },
                 ) { Text(stringResource(R.string.source_test)) }
                 Button(
-                    enabled = url.isNotBlank(),
+                    enabled = if (type == SourceType.LOCAL) url.startsWith("content://") else url.isNotBlank(),
                     onClick = { App.sources.upsert(build()); onDone() },
                 ) { Text(stringResource(R.string.action_save)) }
             }
