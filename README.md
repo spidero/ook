@@ -1,76 +1,76 @@
-# Ook Audiobook player – odtwarzacz audiobooków z własnych serwerów (Android)
+# Ook Audiobook Player – Audiobooks from Your Own Servers (Android)
 
-Prosty odtwarzacz audiobooków, który gra przy wyłączonym ekranie i czyta pliki z **twoich** źródeł:
+A simple audiobook player that plays with the screen off and reads files from **your** own sources:
 
-| Typ | Przykład adresu | Logowanie |
+| Type | Example URL | Authentication |
 |---|---|---|
-| HTTP / HTTPS | `https://serwer.pl/audiobooki/` | brak, **Basic** (login + hasło) lub **Bearer** (sam token w polu hasła) |
-| FTP | `ftp://192.168.1.10:21/audiobooki` | anonimowo lub login + hasło, tryb pasywny/aktywny |
-| FTPS | `ftps://serwer.pl/audiobooki` | jak FTP, połączenie szyfrowane TLS (explicit, AUTH TLS) |
+| HTTP / HTTPS | `https://example.com/audiobooks/` | none, **Basic** (username + password) or **Bearer** (token only in the password field) |
+| FTP | `ftp://192.168.1.10:21/audiobooks` | anonymous or username + password, passive/active mode |
+| FTPS | `ftps://example.com/audiobooks` | same as FTP, TLS-encrypted connection (explicit, AUTH TLS) |
 
-**Książka = katalog z plikami audio** (mp3, m4a, m4b, aac, ogg, opus, flac, wav…). Pliki są sortowane naturalnie (`2.mp3` przed `10.mp3`).
+**A book = a directory of audio files** (mp3, m4a, m4b, aac, ogg, opus, flac, wav, etc.). Files are sorted naturally (`2.mp3` before `10.mp3`).
 
-## Funkcje
+## Features
 
-- Odtwarzanie w tle przy zgaszonym ekranie (Media3 `MediaSessionService`, foreground service, wake lock CPU + Wi-Fi)
-- Powiadomienie z przyciskami, sterowanie z ekranu blokady, słuchawek BT i Android Auto/zegarka (MediaSession)
-- Przycisk „play” na słuchawkach wznawia ostatnią książkę, nawet gdy aplikacja była zamknięta
-- **Cache na dysku** (LRU, domyślnie 4 GB, rozmiar w ustawieniach): to, co raz odsłuchane, drugi raz leci z telefonu
-- **„Pobierz do cache”** – ściąga całą książkę, żeby słuchać offline (np. w samochodzie, w górach); ikonka ☁✓ przy plikach, które już są w cache
-- Wznawianie offline – lista plików książki jest zapamiętana, więc bez sieci da się słuchać tego, co jest w cache
-- Zapamiętywanie miejsca dla każdej książki osobno (rozdział + pozycja, zapis co 5 s)
-- Przewijanie ±30 s, skok między rozdziałami, lista rozdziałów
-- Prędkość 0.75×–2× (zapamiętywana)
-- Wyłącznik czasowy (10–90 min z wyciszaniem albo „na końcu rozdziału”)
-- Pauza po wyjęciu słuchawek, obsługa audio focus (połączenia, nawigacja)
+- Background playback with the screen off (Media3 `MediaSessionService`, foreground service, CPU + Wi-Fi wake lock)
+- Media notification with controls, plus lock screen, Bluetooth headset, and Android Auto/watch support (`MediaSession`)
+- Pressing "play" on headphones resumes the last book, even if the app was closed
+- **Disk cache** (LRU, 4 GB by default, configurable in settings): anything played once is served locally on subsequent plays
+- **"Download to cache"** – downloads the entire book for offline listening (e.g. in a car or in the mountains); shows a cached icon next to files already in cache
+- Offline resume – the book's file list is remembered, so cached tracks remain playable without network access
+- Per-book progress tracking (chapter + position, saved every 5 s)
+- ±30 s seek, chapter skipping, chapter list
+- Playback speed 0.75x–2x (remembered)
+- Sleep timer (10–90 min with fade-out, or "end of chapter")
+- Auto-pause when headphones are unplugged, audio focus handling (calls, navigation)
 
-## Budowanie
+## Building
 
-Wymagania: Android Studio (Ladybug lub nowsze) albo JDK 17 + Android SDK 35.
+Requirements: Android Studio (Ladybug or newer) or JDK 17 + Android SDK 35.
 
 ```bash
-# w Android Studio: File → Open → katalog projektu, potem Run
-# albo z konsoli (jeśli masz zainstalowany Gradle 8.11+):
-gradle wrapper        # jednorazowo, wygeneruje ./gradlew
+# in Android Studio: File -> Open -> project directory, then Run
+# or from the command line (if you have Gradle 8.11+ installed):
+gradle wrapper        # one-time setup, generates ./gradlew
 ./gradlew assembleDebug
 adb install app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Minimalny Android: 8.0 (API 26).
+Minimum Android version: 8.0 (API 26).
 
-## Konfiguracja serwera HTTP
+## HTTP Server Configuration
 
-Katalog musi mieć włączony listing plików. Przykład dla nginx z hasłem:
+Directory listing must be enabled. Example for nginx with password protection:
 
 ```nginx
-location /audiobooki/ {
-    alias /srv/audiobooki/;
+location /audiobooks/ {
+    alias /srv/audiobooks/;
     autoindex on;
-    auth_basic "Audiobooki";
+    auth_basic "Audiobooks";
     auth_basic_user_file /etc/nginx/htpasswd;
 }
 ```
 
-Działa też Apache (`Options +Indexes`), Caddy (`file_server browse`), lighttpd, `python3 -m http.server`.
+Also works with Apache (`Options +Indexes`), Caddy (`file_server browse`), lighttpd, and `python3 -m http.server`.
 
-## Jak to działa w środku
+## How It Works Under the Hood
 
 ```
 UI (Compose) ──MediaController──▶ PlaybackService (MediaSession + ExoPlayer)
                                         │
                                   CacheDataSource (SimpleCache, LRU)
-                                        │ brak w cache
-                                  SourceDataSource ── src://<id>/<ścieżka>
-                                     ├─ HTTP(S): DefaultHttpDataSource + nagłówek Authorization
-                                     └─ FTP/FTPS: FtpDataSource (commons-net, REST = przewijanie)
+                                        │ cache miss
+                                  SourceDataSource ── src://<id>/<path>
+                                     ├─ HTTP(S): DefaultHttpDataSource + Authorization header
+                                     └─ FTP/FTPS: FtpDataSource (commons-net, REST = seeking)
 ```
 
-Pliki mają wewnętrzne adresy `src://<idŹródła>/<ścieżka>`, więc klucz cache nie zależy od hasła ani adresu serwera – po zmianie hasła cache dalej działa.
+Files use internal `src://<sourceId>/<path>` URIs, so the cache key does not depend on the password or server address – changing your password keeps the cache intact.
 
-## Znane ograniczenia
+## Known Limitations
 
-- Hasła są trzymane w prywatnych ustawieniach aplikacji (bez szyfrowania; kopia zapasowa wyłączona).
-- HTTP: tylko listing HTML (bez WebDAV `PROPFIND`), autoryzacja Basic/Bearer (bez Digest).
-- Pobieranie do cache działa, dopóki aplikacja żyje – przy długim pobieraniu warto mieć ją otwartą albo coś odtwarzać.
-- Rozmiar cache zmienia się po ponownym uruchomieniu aplikacji. Jeśli pobierzesz więcej niż limit, najstarsze fragmenty zostaną usunięte.
-- Brak okładek (powiadomienie nie potrafi ich ściągnąć z serwera z hasłem).
+- Passwords are stored in private app preferences (unencrypted; Android backup is disabled).
+- HTTP: HTML directory listings only (no WebDAV `PROPFIND`), Basic/Bearer authentication only (no Digest).
+- Downloading to cache runs only while the app is alive – for long downloads, keep the app open or play something in the background.
+- Cache size changes take effect after restarting the app. If you download more than the limit, the oldest chunks are evicted.
+- No cover art (the notification cannot fetch images from a password-protected server).
