@@ -145,6 +145,10 @@ class PlaybackService : MediaSessionService() {
 
     override fun onDestroy() {
         saveProgress()
+        sleepJob?.cancel()
+        sleepJob = null
+        SleepTimer.endsAt.value = null
+        SleepTimer.endOfChapter.value = false
         scope.cancel()
         session?.run {
             player.release()
@@ -232,6 +236,9 @@ class PlaybackService : MediaSessionService() {
             val last = App.progress.last()
                 ?: return Futures.immediateFailedFuture(IllegalStateException("No recent book"))
             val items = Books.items(last)
+            if (items.isEmpty()) {
+                return Futures.immediateFailedFuture(IllegalStateException("The recent book has no playable chapters"))
+            }
             val idx = last.index.coerceIn(0, items.lastIndex)
             return Futures.immediateFuture(
                 MediaSession.MediaItemsWithStartPosition(items, idx, last.positionMs),
