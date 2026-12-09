@@ -101,27 +101,33 @@ object ArtworkStore {
     private fun saveScaled(context: Context, bookKey: String, bytes: ByteArray): Boolean = runCatching {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return false
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching false
         var sample = 1
         while (maxOf(bounds.outWidth, bounds.outHeight) / sample > MAX_DIMENSION * 2) sample *= 2
         val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
-            ?: return false
-        val scale = minOf(1f, MAX_DIMENSION.toFloat() / maxOf(bitmap.width, bitmap.height))
-        val scaled = if (scale < 1f) Bitmap.createScaledBitmap(
-            bitmap,
-            (bitmap.width * scale).toInt().coerceAtLeast(1),
-            (bitmap.height * scale).toInt().coerceAtLeast(1),
-            true,
-        ) else bitmap
-        val file = fileForBook(context, bookKey)
-        file.parentFile?.mkdirs()
-        val temp = File(file.parentFile, "${file.name}.tmp")
-        temp.outputStream().use { output -> scaled.compress(Bitmap.CompressFormat.JPEG, 88, output) }
-        if (file.exists() && !file.delete()) throw IllegalStateException("Cannot replace cached cover")
-        if (!temp.renameTo(file)) throw IllegalStateException("Cannot save cached cover")
-        if (scaled !== bitmap) scaled.recycle()
-        bitmap.recycle()
-        true
+            ?: return@runCatching false
+        try {
+            val scale = minOf(1f, MAX_DIMENSION.toFloat() / maxOf(bitmap.width, bitmap.height))
+            val scaled = if (scale < 1f) Bitmap.createScaledBitmap(
+                bitmap,
+                (bitmap.width * scale).toInt().coerceAtLeast(1),
+                (bitmap.height * scale).toInt().coerceAtLeast(1),
+                true,
+            ) else bitmap
+            try {
+                val file = fileForBook(context, bookKey)
+                file.parentFile?.mkdirs()
+                val temp = File(file.parentFile, "${file.name}.tmp")
+                temp.outputStream().use { output -> scaled.compress(Bitmap.CompressFormat.JPEG, 88, output) }
+                if (file.exists() && !file.delete()) throw IllegalStateException("Cannot replace cached cover")
+                if (!temp.renameTo(file)) throw IllegalStateException("Cannot save cached cover")
+                true
+            } finally {
+                if (scaled !== bitmap) scaled.recycle()
+            }
+        } finally {
+            bitmap.recycle()
+        }
     }.getOrDefault(false)
 
     private fun fileForBook(context: Context, key: String) = File(directory(context), "${digest(key)}.jpg")
