@@ -1,4 +1,4 @@
-package pl.biesforge.sluchacz.ui
+package pl.biesforge.ook.ui
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -25,13 +25,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import pl.biesforge.sluchacz.App
-import pl.biesforge.sluchacz.R
-import pl.biesforge.sluchacz.data.BookProgress
-import pl.biesforge.sluchacz.data.Source
-import pl.biesforge.sluchacz.playback.ArtworkStore
-import pl.biesforge.sluchacz.playback.Books
-import pl.biesforge.sluchacz.playback.SourceUris
+import pl.biesforge.ook.App
+import pl.biesforge.ook.R
+import pl.biesforge.ook.data.BookProgress
+import pl.biesforge.ook.data.Source
+import pl.biesforge.ook.playback.ArtworkStore
+import pl.biesforge.ook.playback.Books
+import pl.biesforge.ook.playback.SourceUris
 import java.io.File
 
 @Composable

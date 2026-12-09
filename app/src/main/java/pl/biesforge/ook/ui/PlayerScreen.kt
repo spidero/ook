@@ -1,4 +1,4 @@
-package pl.biesforge.sluchacz.ui
+package pl.biesforge.ook.ui
 
 import android.os.Bundle
 import androidx.compose.foundation.clickable
@@ -57,9 +57,9 @@ import androidx.media3.common.PlaybackParameters
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionCommand
 import kotlinx.coroutines.delay
-import pl.biesforge.sluchacz.R
-import pl.biesforge.sluchacz.App
-import pl.biesforge.sluchacz.playback.SleepTimer
+import pl.biesforge.ook.R
+import pl.biesforge.ook.App
+import pl.biesforge.ook.playback.SleepTimer
 
 private val SPEEDS = listOf(0.75f, 0.9f, 1.0f, 1.1f, 1.25f, 1.4f, 1.5f, 1.75f, 2.0f)
 private val SLEEP_OPTIONS = listOf(10, 15, 20, 30, 45, 60, 90)

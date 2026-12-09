@@ -1,4 +1,4 @@
-package pl.biesforge.sluchacz.playback
+package pl.biesforge.ook.playback
 
 import android.content.Context
 import android.net.Uri
@@ -10,10 +10,10 @@ import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.TransferListener
-import pl.biesforge.sluchacz.App
-import pl.biesforge.sluchacz.data.Settings
-import pl.biesforge.sluchacz.data.SourceRepository
-import pl.biesforge.sluchacz.data.SourceType
+import pl.biesforge.ook.App
+import pl.biesforge.ook.data.Settings
+import pl.biesforge.ook.data.SourceRepository
+import pl.biesforge.ook.data.SourceType
 import java.io.File
 
 /**

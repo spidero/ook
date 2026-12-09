@@ -1,11 +1,11 @@
-package pl.biesforge.sluchacz
+package pl.biesforge.ook
 
 import android.app.Application
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import pl.biesforge.sluchacz.data.ProgressRepository
-import pl.biesforge.sluchacz.data.SourceRepository
+import pl.biesforge.ook.data.ProgressRepository
+import pl.biesforge.ook.data.SourceRepository
 
 class App : Application() {
     lateinit var sourceRepo: SourceRepository

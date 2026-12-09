@@ -1,11 +1,11 @@
-package pl.biesforge.sluchacz.remote
+package pl.biesforge.ook.remote
 
 import org.apache.commons.net.ftp.FTP
 import org.apache.commons.net.ftp.FTPClient
 import org.apache.commons.net.ftp.FTPReply
 import org.apache.commons.net.ftp.FTPSClient
-import pl.biesforge.sluchacz.data.Source
-import pl.biesforge.sluchacz.data.SourceType
+import pl.biesforge.ook.data.Source
+import pl.biesforge.ook.data.SourceType
 import java.io.IOException
 import java.time.Duration
 

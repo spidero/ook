@@ -1,4 +1,4 @@
-package pl.biesforge.sluchacz.data
+package pl.biesforge.ook.data
 
 import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow

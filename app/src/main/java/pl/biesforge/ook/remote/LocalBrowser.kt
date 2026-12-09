@@ -1,10 +1,10 @@
-package pl.biesforge.sluchacz.remote
+package pl.biesforge.ook.remote
 
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
-import pl.biesforge.sluchacz.App
-import pl.biesforge.sluchacz.data.Source
+import pl.biesforge.ook.App
+import pl.biesforge.ook.data.Source
 import java.io.IOException
 
 /** Lists audio files and folders from a persisted SAF tree URI. */

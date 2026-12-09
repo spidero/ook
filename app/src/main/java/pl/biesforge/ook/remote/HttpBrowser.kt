@@ -1,7 +1,7 @@
-package pl.biesforge.sluchacz.remote
+package pl.biesforge.ook.remote
 
 import android.net.Uri
-import pl.biesforge.sluchacz.data.Source
+import pl.biesforge.ook.data.Source
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL

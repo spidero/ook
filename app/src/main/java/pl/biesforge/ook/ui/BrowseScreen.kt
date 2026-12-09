@@ -1,4 +1,4 @@
-package pl.biesforge.sluchacz.ui
+package pl.biesforge.ook.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -49,17 +49,19 @@ import androidx.compose.ui.unit.dp
 import androidx.media3.session.MediaController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import pl.biesforge.sluchacz.App
-import pl.biesforge.sluchacz.R
-import pl.biesforge.sluchacz.data.SourceType
-import pl.biesforge.sluchacz.playback.BookDownloader
-import pl.biesforge.sluchacz.playback.Books
-import pl.biesforge.sluchacz.playback.PlayerCache
-import pl.biesforge.sluchacz.playback.SourceUris
-import pl.biesforge.sluchacz.remote.Remote
-import pl.biesforge.sluchacz.remote.RemoteEntry
-import pl.biesforge.sluchacz.remote.AudioFiles
-import pl.biesforge.sluchacz.remote.CoverFiles
+import pl.biesforge.ook.App
+import pl.biesforge.ook.R
+import pl.biesforge.ook.data.SourceType
+import pl.biesforge.ook.playback.BookDownloader
+import pl.biesforge.ook.playback.Books
+import pl.biesforge.ook.playback.PlayerCache
+import pl.biesforge.ook.playback.SourceUris
+import pl.biesforge.ook.remote.Remote
+import pl.biesforge.ook.remote.RemoteEntry
+import pl.biesforge.ook.remote.AudioFiles
+import pl.biesforge.ook.remote.CoverFiles
+
+private data class BrowseListing(val sourceId: String, val path: String, val reload: Int, val entries: List<RemoteEntry>)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -73,7 +75,7 @@ fun BrowseScreen(
 ) {
     val ctx = LocalContext.current
     val source = remember(sourceId) { App.sources.get(sourceId) }
-    var entries by remember { mutableStateOf<List<RemoteEntry>?>(null) }
+    var listing by remember { mutableStateOf<BrowseListing?>(null) }
     var cached by remember { mutableStateOf<Set<String>>(emptySet()) }
     var error by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableIntStateOf(0) }
@@ -86,23 +88,17 @@ fun BrowseScreen(
     }
     val bookKey = Books.key(source.id, path)
     val progress = recent.firstOrNull { it.key == bookKey }
+    val downloadDone = download?.takeIf { it.bookKey == bookKey }?.done
+    val entries = listing?.takeIf { it.sourceId == sourceId && it.path == path && it.reload == reload }?.entries
 
-    LaunchedEffect(sourceId, path, reload, download?.done) {
+    LaunchedEffect(sourceId, path, reload) {
+        listing = null
+        cached = emptySet()
         error = null
         val result = withContext(Dispatchers.IO) {
-            runCatching {
-                val list = Remote.browser(source).list(source, path)
-                val audio = list.filter { !it.isDir && AudioFiles.isAudio(it.name) }
-                val c = if (source.type == SourceType.LOCAL) {
-                    audio.map { it.path }.toSet()
-                } else {
-                    audio.filter { PlayerCache.isFullyCached(ctx, SourceUris.of(source.id, it.path)) }
-                        .map { it.path }.toSet()
-                }
-                list to c
-            }
+            runCatching { Remote.browser(source).list(source, path) }
         }
-        result.onSuccess { (l, c) -> entries = l; cached = c }
+        result.onSuccess { list -> listing = BrowseListing(sourceId, path, reload, list) }
             .onFailure { e ->
                 if (source.type == SourceType.LOCAL) {
                     error = e.message ?: e.javaClass.simpleName
@@ -111,15 +107,26 @@ fun BrowseScreen(
                 // Offline: jeśli książka była już słuchana, pokaż pliki z zapamiętanej listy (z cache).
                 val p = App.progress.get(bookKey)
                 if (p != null) {
-                    entries = p.files.map { RemoteEntry(it.substringAfterLast('/'), it, false) }
-                    cached = withContext(Dispatchers.IO) {
-                        p.files.filter { PlayerCache.isFullyCached(ctx, SourceUris.of(source.id, it)) }.toSet()
-                    }
+                    listing = BrowseListing(sourceId, path, reload, p.files.map { RemoteEntry(it.substringAfterLast('/'), it, false) })
                     error = ctx.getString(R.string.offline_cached_list, e.message ?: e.javaClass.simpleName)
                 } else {
                     error = e.message ?: e.javaClass.simpleName
                 }
             }
+    }
+
+    LaunchedEffect(sourceId, path, reload, listing, downloadDone) {
+        val current = listing?.takeIf { it.sourceId == sourceId && it.path == path && it.reload == reload }?.entries
+            ?: return@LaunchedEffect
+        val audio = current.filter { !it.isDir && AudioFiles.isAudio(it.name) }
+        cached = if (source.type == SourceType.LOCAL) {
+            audio.map { it.path }.toSet()
+        } else {
+            withContext(Dispatchers.IO) {
+                audio.filter { PlayerCache.isFullyCached(ctx, SourceUris.of(source.id, it.path)) }
+                    .map { it.path }.toSet()
+            }
+        }
     }
 
     val coverPath = CoverFiles.choose(entries.orEmpty())?.path
@@ -141,7 +148,7 @@ fun BrowseScreen(
                     }
                 },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) } },
-                actions = { IconButton(onClick = { entries = null; reload++ }) { Icon(Icons.Default.Refresh, stringResource(R.string.action_refresh)) } },
+                actions = { IconButton(onClick = { reload++ }) { Icon(Icons.Default.Refresh, stringResource(R.string.action_refresh)) } },
             )
         },
     ) { pad ->

@@ -1,4 +1,4 @@
-package pl.biesforge.sluchacz.playback
+package pl.biesforge.ook.playback
 
 import android.app.PendingIntent
 import android.content.Intent
@@ -30,13 +30,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
-import pl.biesforge.sluchacz.App
-import pl.biesforge.sluchacz.data.Settings
-import pl.biesforge.sluchacz.ui.MainActivity
+import pl.biesforge.ook.App
+import pl.biesforge.ook.data.Settings
+import pl.biesforge.ook.ui.MainActivity
 
 /** Stan wyłącznika czasowego – czytany przez UI (ten sam proces). */
 object SleepTimer {
-    const val CMD = "pl.biesforge.sluchacz.SLEEP"
+    const val CMD = "pl.biesforge.ook.SLEEP"
     const val ARG_MINUTES = "minutes"
     /** Wartość specjalna: zatrzymaj na końcu bieżącego rozdziału. */
     const val END_OF_CHAPTER = -1
@@ -145,6 +145,10 @@ class PlaybackService : MediaSessionService() {
 
     override fun onDestroy() {
         saveProgress()
+        sleepJob?.cancel()
+        sleepJob = null
+        SleepTimer.endsAt.value = null
+        SleepTimer.endOfChapter.value = false
         scope.cancel()
         session?.run {
             player.release()
@@ -232,6 +236,9 @@ class PlaybackService : MediaSessionService() {
             val last = App.progress.last()
                 ?: return Futures.immediateFailedFuture(IllegalStateException("No recent book"))
             val items = Books.items(last)
+            if (items.isEmpty()) {
+                return Futures.immediateFailedFuture(IllegalStateException("The recent book has no playable chapters"))
+            }
             val idx = last.index.coerceIn(0, items.lastIndex)
             return Futures.immediateFuture(
                 MediaSession.MediaItemsWithStartPosition(items, idx, last.positionMs),

@@ -1,4 +1,4 @@
-package pl.biesforge.sluchacz.ui
+package pl.biesforge.ook.ui
 
 import android.content.Intent
 import android.net.Uri
@@ -44,12 +44,12 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import pl.biesforge.sluchacz.App
-import pl.biesforge.sluchacz.R
-import pl.biesforge.sluchacz.data.Source
-import pl.biesforge.sluchacz.data.SourceType
-import pl.biesforge.sluchacz.remote.LocalBrowser
-import pl.biesforge.sluchacz.remote.Remote
+import pl.biesforge.ook.App
+import pl.biesforge.ook.R
+import pl.biesforge.ook.data.Source
+import pl.biesforge.ook.data.SourceType
+import pl.biesforge.ook.remote.LocalBrowser
+import pl.biesforge.ook.remote.Remote
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

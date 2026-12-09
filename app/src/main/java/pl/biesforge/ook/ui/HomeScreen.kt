@@ -1,4 +1,4 @@
-package pl.biesforge.sluchacz.ui
+package pl.biesforge.ook.ui
 
 import android.content.Intent
 import android.provider.Settings as AndroidSettings
@@ -42,11 +42,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,12 +58,15 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.media3.session.MediaController
-import pl.biesforge.sluchacz.App
-import pl.biesforge.sluchacz.R
-import pl.biesforge.sluchacz.data.Settings
-import pl.biesforge.sluchacz.data.Source
-import pl.biesforge.sluchacz.playback.Books
-import pl.biesforge.sluchacz.playback.PlayerCache
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import pl.biesforge.ook.App
+import pl.biesforge.ook.R
+import pl.biesforge.ook.data.Settings
+import pl.biesforge.ook.data.Source
+import pl.biesforge.ook.playback.Books
+import pl.biesforge.ook.playback.PlayerCache
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -159,8 +164,14 @@ fun SectionHeader(text: String) {
 @Composable
 private fun SettingsDialog(onDismiss: () -> Unit) {
     val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
     var sizeText by remember { mutableStateOf(Settings.cacheSizeMb(ctx).toString()) }
-    var used by remember { mutableLongStateOf(PlayerCache.usedBytes(ctx)) }
+    var used by remember { mutableLongStateOf(0L) }
+    var clearing by remember { mutableStateOf(false) }
+
+    LaunchedEffect(ctx) {
+        used = withContext(Dispatchers.IO) { PlayerCache.usedBytes(ctx) }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -176,7 +187,22 @@ private fun SettingsDialog(onDismiss: () -> Unit) {
                     singleLine = true,
                 )
                 Text(stringResource(R.string.cache_used, formatBytes(used)))
-                OutlinedButton(onClick = { PlayerCache.clear(ctx); used = PlayerCache.usedBytes(ctx) }) {
+                OutlinedButton(
+                    enabled = !clearing,
+                    onClick = {
+                        scope.launch {
+                            clearing = true
+                            try {
+                                used = withContext(Dispatchers.IO) {
+                                    PlayerCache.clear(ctx)
+                                    PlayerCache.usedBytes(ctx)
+                                }
+                            } finally {
+                                clearing = false
+                            }
+                        }
+                    },
+                ) {
                     Text(stringResource(R.string.cache_clear))
                 }
                 OutlinedButton(onClick = {
