@@ -38,7 +38,7 @@ class SourceDataSource(private val repo: SourceRepository) : DataSource {
             ?: throw IOException("Source was deleted (${uri.authority})")
         val path = uri.path ?: "/"
         return when (source.type) {
-            SourceType.HTTP -> openWith(
+            SourceType.HTTP, SourceType.WEBDAV -> openWith(
                 http(Remote.authHeader(source)),
                 dataSpec.buildUpon().setUri(Remote.httpUrl(source, path)).build(),
             )

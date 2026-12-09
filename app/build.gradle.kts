@@ -50,6 +50,7 @@ dependencies {
     implementation("androidx.media3:media3-database:$media3")
 
     implementation("commons-net:commons-net:3.11.1")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.compose.ui:ui")

@@ -5,6 +5,7 @@ A simple audiobook player that plays with the screen off and reads files from **
 | Type | Example URL | Authentication |
 |---|---|---|
 | HTTP / HTTPS | `https://example.com/audiobooks/` | none, **Basic** (username + password) or **Bearer** (token only in the password field) |
+| WebDAV | `dav://` (HTTP) or `davs://` (HTTPS), e.g. `davs://example.com/audiobooks/` | none, **Basic** (username + password) or **Bearer** (token only in the password field) |
 | FTP | `ftp://192.168.1.10:21/audiobooks` | anonymous or username + password, passive/active mode |
 | FTPS | `ftps://example.com/audiobooks` | same as FTP, TLS-encrypted connection (explicit, AUTH TLS) |
 
@@ -62,6 +63,7 @@ UI (Compose) ──MediaController──▶ PlaybackService (MediaSession + ExoP
                                         │ cache miss
                                   SourceDataSource ── src://<id>/<path>
                                      ├─ HTTP(S): DefaultHttpDataSource + Authorization header
+                                     ├─ WebDAV: PROPFIND listing, HTTP(S) playback
                                      └─ FTP/FTPS: FtpDataSource (commons-net, REST = seeking)
 ```
 
@@ -70,7 +72,7 @@ Files use internal `src://<sourceId>/<path>` URIs, so the cache key does not dep
 ## Known Limitations
 
 - Passwords are stored in private app preferences (unencrypted; Android backup is disabled).
-- HTTP: HTML directory listings only (no WebDAV `PROPFIND`), Basic/Bearer authentication only (no Digest).
+- HTTP: HTML directory listings, Basic/Bearer authentication only (no Digest). WebDAV sources use `PROPFIND` for directory listings.
 - Downloading to cache runs only while the app is alive – for long downloads, keep the app open or play something in the background.
 - Cache size changes take effect after restarting the app. If you download more than the limit, the oldest chunks are evicted.
 - No cover art (the notification cannot fetch images from a password-protected server).
