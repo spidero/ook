@@ -19,6 +19,7 @@ data class BookProgress(
     val index: Int = 0,
     val positionMs: Long = 0,
     val updated: Long = 0,
+    val coverPath: String? = null,
 )
 
 class ProgressRepository(context: Context) {
@@ -29,15 +30,29 @@ class ProgressRepository(context: Context) {
     fun get(key: String): BookProgress? = prefs.getString(key, null)?.let { parse(key, it) }
 
     @Synchronized
-    fun saveBook(key: String, sourceId: String, folder: String, title: String, files: List<String>) {
+    fun saveBook(
+        key: String,
+        sourceId: String,
+        folder: String,
+        title: String,
+        files: List<String>,
+        coverPath: String? = null,
+    ) {
         val old = get(key)
         val p = BookProgress(
             key, sourceId, folder, title, files,
             index = old?.index ?: 0,
             positionMs = old?.positionMs ?: 0,
             updated = System.currentTimeMillis(),
+            coverPath = coverPath ?: old?.coverPath,
         )
         write(p)
+    }
+
+    @Synchronized
+    fun saveCoverPath(key: String, coverPath: String) {
+        val old = get(key) ?: return
+        write(old.copy(coverPath = coverPath, updated = System.currentTimeMillis()))
     }
 
     @Synchronized
@@ -59,6 +74,7 @@ class ProgressRepository(context: Context) {
             .put("sourceId", p.sourceId).put("folder", p.folder).put("title", p.title)
             .put("files", JSONArray(p.files)).put("index", p.index)
             .put("positionMs", p.positionMs).put("updated", p.updated)
+            .put("coverPath", p.coverPath)
         prefs.edit().putString(p.key, o.toString()).apply()
         _recent.value = loadRecent()
     }
@@ -75,6 +91,7 @@ class ProgressRepository(context: Context) {
             index = o.optInt("index"),
             positionMs = o.optLong("positionMs"),
             updated = o.optLong("updated"),
+            coverPath = o.optString("coverPath").takeIf { it.isNotBlank() && it != "null" },
         )
     }.getOrNull()
 

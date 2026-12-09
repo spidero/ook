@@ -27,7 +27,8 @@ object LocalBrowser : RemoteBrowser {
             val childPath = path.trimEnd('/') + "/" + document.name + if (isDir) "/" else ""
             when {
                 isDir -> RemoteEntry(document.name, childPath, true)
-                AudioFiles.isAudio(document.name) -> RemoteEntry(document.name, childPath, false, document.size)
+                AudioFiles.isAudio(document.name) || CoverFiles.isImage(document.name) ->
+                    RemoteEntry(document.name, childPath, false, document.size)
                 else -> null
             }
         }.sortedWith(NaturalOrder.entries)

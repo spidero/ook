@@ -16,6 +16,7 @@
     <string name="settings_title">Settings</string>
     <string name="add_source">Add source</string>
     <string name="recently_played">Recently played</string>
+    <string name="book_cover">Book cover</string>
     <string name="chapter_progress">Chapter %1$d/%2$d · %3$s</string>
     <string name="remove_from_list">Remove from list</string>
     <string name="sources_header">Sources</string>

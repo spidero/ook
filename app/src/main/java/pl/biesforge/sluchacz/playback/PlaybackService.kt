@@ -8,10 +8,15 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSourceBitmapLoader
+import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
+import androidx.media3.session.CacheBitmapLoader
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionResult
 import com.google.common.util.concurrent.Futures
@@ -24,6 +29,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
 import pl.biesforge.sluchacz.App
 import pl.biesforge.sluchacz.data.Settings
 import pl.biesforge.sluchacz.ui.MainActivity
@@ -51,6 +57,7 @@ class PlaybackService : MediaSessionService() {
     private val scope = MainScope()
     private var sleepJob: Job? = null
 
+    @OptIn(UnstableApi::class)
     override fun onCreate() {
         super.onCreate()
         player = ExoPlayer.Builder(this)
@@ -88,6 +95,17 @@ class PlaybackService : MediaSessionService() {
 
             override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) =
                 Settings.setSpeed(this@PlaybackService, playbackParameters.speed)
+
+            override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
+                val key = mediaMetadata.extras?.getString(Books.EXTRA_BOOK_KEY)
+                    ?: player.currentMediaItem?.mediaMetadata?.extras?.getString(Books.EXTRA_BOOK_KEY)
+                    ?: return
+                val artwork = mediaMetadata.artworkData ?: return
+                val progress = App.progress.get(key) ?: return
+                if (!progress.coverPath.isNullOrBlank() && progress.coverPath != ArtworkStore.EMBEDDED) return
+                val copy = artwork.copyOf()
+                App.scope.launch(Dispatchers.IO) { ArtworkStore.storeEmbedded(this@PlaybackService, key, copy) }
+            }
         })
 
         val openApp = PendingIntent.getActivity(
@@ -97,6 +115,13 @@ class PlaybackService : MediaSessionService() {
         session = MediaSession.Builder(this, player)
             .setSessionActivity(openApp)
             .setCallback(Callback())
+            .setBitmapLoader(
+                CacheBitmapLoader(
+                    DataSourceBitmapLoader.Builder(this)
+                        .setDataSourceFactory(DefaultDataSource.Factory(this, SourceDataSource.Factory(App.sources)))
+                        .build(),
+                ),
+            )
             .build()
 
         // Zapis pozycji co 5 s podczas słuchania.

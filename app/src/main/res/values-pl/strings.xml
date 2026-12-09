@@ -16,6 +16,7 @@
     <string name="settings_title">Ustawienia</string>
     <string name="add_source">Dodaj źródło</string>
     <string name="recently_played">Ostatnio słuchane</string>
+    <string name="book_cover">Okładka audiobooka</string>
     <string name="chapter_progress">Rozdział %1$d/%2$d · %3$s</string>
     <string name="remove_from_list">Usuń z listy</string>
     <string name="sources_header">Źródła</string>

@@ -102,7 +102,7 @@ fun HomeScreen(
                         supportingContent = {
                             Text(stringResource(R.string.chapter_progress, b.index + 1, b.files.size, formatTime(b.positionMs)))
                         },
-                        leadingContent = { Icon(Icons.Default.MenuBook, null) },
+                        leadingContent = { BookArtwork(progress = b, modifier = Modifier.width(48.dp).height(48.dp)) },
                         trailingContent = {
                             IconButton(onClick = { App.progress.delete(b.key) }) {
                                 Icon(Icons.Default.Close, stringResource(R.string.remove_from_list))
@@ -203,6 +203,8 @@ private fun SettingsDialog(onDismiss: () -> Unit) {
 
 @Composable
 fun MiniPlayer(controller: MediaController?, s: PlayerSnapshot, onClick: () -> Unit) {
+    val recent by App.progress.recent.collectAsState()
+    val progress = recent.firstOrNull { it.key == s.bookKey }
     Surface(tonalElevation = 6.dp, modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Column {
             LinearProgressIndicator(
@@ -210,6 +212,8 @@ fun MiniPlayer(controller: MediaController?, s: PlayerSnapshot, onClick: () -> U
                 modifier = Modifier.fillMaxWidth(),
             )
             Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                BookArtwork(progress = progress, modifier = Modifier.width(48.dp).height(48.dp))
+                Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(s.book, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(

@@ -69,7 +69,7 @@ object FtpBrowser : RemoteBrowser {
                 .mapNotNull { f ->
                     when {
                         f.isDirectory -> RemoteEntry(f.name, "$dir${f.name}/", true)
-                        (f.isFile || f.isSymbolicLink) && AudioFiles.isAudio(f.name) ->
+                        (f.isFile || f.isSymbolicLink) && (AudioFiles.isAudio(f.name) || CoverFiles.isImage(f.name)) ->
                             RemoteEntry(f.name, "$dir${f.name}", false, f.size)
                         else -> null
                     }

@@ -43,7 +43,7 @@ object HttpBrowser : RemoteBrowser {
                 val isDir = rest.endsWith("/")
                 val name = rest.trimEnd('/')
                 if (name.isEmpty() || name.contains('/')) continue
-                if (!isDir && !AudioFiles.isAudio(name)) continue
+                if (!isDir && !AudioFiles.isAudio(name) && !CoverFiles.isImage(name)) continue
                 out[absPath] = RemoteEntry(name, absPath, isDir)
             }
             return out.values.sortedWith(NaturalOrder.entries)

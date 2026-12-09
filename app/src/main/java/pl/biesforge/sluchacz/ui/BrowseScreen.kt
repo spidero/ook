@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -15,7 +17,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AudioFile
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
@@ -57,6 +58,8 @@ import pl.biesforge.sluchacz.playback.PlayerCache
 import pl.biesforge.sluchacz.playback.SourceUris
 import pl.biesforge.sluchacz.remote.Remote
 import pl.biesforge.sluchacz.remote.RemoteEntry
+import pl.biesforge.sluchacz.remote.AudioFiles
+import pl.biesforge.sluchacz.remote.CoverFiles
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -89,10 +92,11 @@ fun BrowseScreen(
         val result = withContext(Dispatchers.IO) {
             runCatching {
                 val list = Remote.browser(source).list(source, path)
+                val audio = list.filter { !it.isDir && AudioFiles.isAudio(it.name) }
                 val c = if (source.type == SourceType.LOCAL) {
-                    list.filter { !it.isDir }.map { it.path }.toSet()
+                    audio.map { it.path }.toSet()
                 } else {
-                    list.filter { !it.isDir && PlayerCache.isFullyCached(ctx, SourceUris.of(source.id, it.path)) }
+                    audio.filter { PlayerCache.isFullyCached(ctx, SourceUris.of(source.id, it.path)) }
                         .map { it.path }.toSet()
                 }
                 list to c
@@ -118,8 +122,10 @@ fun BrowseScreen(
             }
     }
 
-    val files = entries.orEmpty().filter { !it.isDir }
+    val coverPath = CoverFiles.choose(entries.orEmpty())?.path
+    val files = entries.orEmpty().filter { !it.isDir && AudioFiles.isAudio(it.name) }
     val filePaths = files.map { it.path }
+    val visibleEntries = entries.orEmpty().filter { it.isDir || AudioFiles.isAudio(it.name) }
 
     Scaffold(
         topBar = {
@@ -146,11 +152,18 @@ fun BrowseScreen(
 
             if (files.isNotEmpty()) {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    BookArtwork(
+                        progress = progress,
+                        source = source,
+                        folder = path,
+                        coverPath = coverPath,
+                        modifier = Modifier.fillMaxWidth().height(160.dp),
+                    )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Button(
                             enabled = controller != null,
                             onClick = {
-                                controller?.let { Books.play(it, source, path, filePaths, null); onPlaying() }
+                                controller?.let { Books.play(it, source, path, filePaths, null, coverPath); onPlaying() }
                             },
                         ) {
                             Icon(Icons.Default.PlayArrow, null)
@@ -180,8 +193,8 @@ fun BrowseScreen(
                             )
                             else -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedButton(onClick = {
-                                    App.progress.saveBook(bookKey, source.id, path, Books.titleOf(source, path), filePaths)
-                                    BookDownloader.start(ctx, bookKey, filePaths.map { SourceUris.of(source.id, it) })
+                                    App.progress.saveBook(bookKey, source.id, path, Books.titleOf(source, path), filePaths, coverPath)
+                                    BookDownloader.start(ctx, bookKey, filePaths.map { SourceUris.of(source.id, it) }, coverPath)
                                 }) {
                                     Icon(Icons.Default.Download, null)
                                     Text(" " + stringResource(R.string.download_to_cache, cached.size, files.size))
@@ -197,11 +210,13 @@ fun BrowseScreen(
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             } else {
                 LazyColumn(Modifier.fillMaxSize()) {
-                    itemsIndexed(entries.orEmpty(), key = { _, e -> e.path }) { _, e ->
+                    itemsIndexed(visibleEntries, key = { _, e -> e.path }) { _, e ->
                         if (e.isDir) {
                             ListItem(
                                 headlineContent = { Text(e.name) },
-                                leadingContent = { Icon(Icons.Default.Folder, null) },
+                                leadingContent = {
+                                    BookArtwork(source = source, folder = e.path, modifier = Modifier.size(48.dp))
+                                },
                                 modifier = Modifier.clickable { onOpenDir(e.path) },
                             )
                         } else {
@@ -218,7 +233,7 @@ fun BrowseScreen(
                                 leadingContent = { Icon(Icons.Default.AudioFile, null) },
                                 trailingContent = if (source.type != SourceType.LOCAL && e.path in cached) ({ Icon(Icons.Default.CloudDone, stringResource(R.string.in_cache)) }) else null,
                                 modifier = Modifier.clickable(enabled = controller != null) {
-                                    controller?.let { Books.play(it, source, path, filePaths, fileIdx); onPlaying() }
+                                    controller?.let { Books.play(it, source, path, filePaths, fileIdx, coverPath); onPlaying() }
                                 },
                             )
                         }
