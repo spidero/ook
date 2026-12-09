@@ -120,7 +120,7 @@ object WebDavBrowser : RemoteBrowser {
 
         val name = rest.substringAfterLast('/')
         val entryPath = if (isCollection) "$absPath/" else absPath
-        if (!isCollection && !AudioFiles.isAudio(name)) return
+        if (!isCollection && !AudioFiles.isAudio(name) && !CoverFiles.isImage(name)) return
         out[entryPath] = RemoteEntry(name, entryPath, isCollection, if (isCollection) -1 else size)
     }
 }

@@ -12,6 +12,8 @@ A simple audiobook player that plays with the screen off and reads files from **
 
 **A book = a directory of audio files** (mp3, m4a, m4b, aac, ogg, opus, flac, wav, etc.). Files are sorted naturally (`2.mp3` before `10.mp3`).
 
+Cover images (`jpg`, `jpeg`, `png`, or `webp`) are selected by filename (`cover`, `folder`, `front`, `okladka`/`okładka`), then by natural filename order. Embedded MP3/M4B artwork is used when the folder has no image. Scaled covers use a separate cache from audio.
+
 ## Features
 
 - Background playback with the screen off (Media3 `MediaSessionService`, foreground service, CPU + Wi-Fi wake lock)
@@ -22,6 +24,7 @@ A simple audiobook player that plays with the screen off and reads files from **
 - Offline resume – the book's file list is remembered, so cached tracks remain playable without network access
 - Local SAF folders play directly from the selected device folder without copying audio into the cache
 - Per-book progress tracking (chapter + position, saved every 5 s)
+- Book covers from folder images or embedded MP3/M4B artwork, shown in browsing, recent books, player, notifications, and compatible media controllers
 - ±30 s seek, chapter skipping, chapter list
 - Playback speed 0.75x–2x (remembered)
 - Sleep timer (10–90 min with fade-out, or "end of chapter")
@@ -78,4 +81,3 @@ Files use internal `src://<sourceId>/<path>` URIs, so the cache key does not dep
 - HTTP: HTML directory listings, Basic/Bearer authentication only (no Digest). WebDAV sources use `PROPFIND` for directory listings.
 - Downloading to cache runs only while the app is alive – for long downloads, keep the app open or play something in the background.
 - Cache size changes take effect after restarting the app. If you download more than the limit, the oldest chunks are evicted.
-- No cover art (the notification cannot fetch images from a password-protected server).

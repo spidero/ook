@@ -52,6 +52,23 @@ object AudioFiles {
     fun isAudio(name: String) = name.substringAfterLast('.', "").lowercase() in EXT
 }
 
+object CoverFiles {
+    private val EXT = setOf("jpg", "jpeg", "png", "webp")
+    private val PRIORITY = listOf("cover", "folder", "front", "okladka", "okładka")
+
+    fun isImage(name: String): Boolean = name.substringAfterLast('.', "").lowercase() in EXT
+
+    fun choose(entries: List<RemoteEntry>): RemoteEntry? {
+        val images = entries.filter { !it.isDir && isImage(it.name) }
+        return images.minWithOrNull(
+            compareBy<RemoteEntry> {
+                val base = it.name.substringBeforeLast('.').lowercase()
+                PRIORITY.indexOf(base).let { index -> if (index < 0) PRIORITY.size else index }
+            }.thenComparator { a, b -> NaturalOrder.compare(a.name, b.name) },
+        )
+    }
+}
+
 /** Sortowanie "naturalne": "2.mp3" przed "10.mp3". */
 object NaturalOrder : Comparator<String> {
     private val chunk = Regex("\\d+|\\D+")

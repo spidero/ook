@@ -16,6 +16,7 @@ data class PlayerSnapshot(
     val buffering: Boolean = false,
     val title: String = "",
     val book: String = "",
+    val bookKey: String? = null,
     val index: Int = 0,
     val count: Int = 0,
     val position: Long = 0,
@@ -32,6 +33,8 @@ fun snapshotOf(p: Player): PlayerSnapshot {
         buffering = p.playbackState == Player.STATE_BUFFERING,
         title = md.title?.toString().orEmpty(),
         book = md.albumTitle?.toString().orEmpty(),
+        bookKey = p.currentMediaItem?.mediaMetadata?.extras
+            ?.getString(pl.biesforge.sluchacz.playback.Books.EXTRA_BOOK_KEY),
         index = p.currentMediaItemIndex,
         count = p.mediaItemCount,
         position = p.currentPosition.coerceAtLeast(0),

@@ -45,6 +45,12 @@ object Books {
                         .setTotalTrackCount(p.files.size)
                         .setIsPlayable(true)
                         .setIsBrowsable(false)
+                        .apply {
+                            val art = ArtworkStore.cachedUriFor(App.instance, p.key, p.coverPath)
+                                ?: p.coverPath?.takeIf { it != ArtworkStore.EMBEDDED }
+                                    ?.let { SourceUris.of(p.sourceId, it) }
+                            if (art != null) setArtworkUri(art)
+                        }
                         .setExtras(Bundle().apply { putString(EXTRA_BOOK_KEY, p.key) })
                         .build(),
                 )
@@ -56,9 +62,16 @@ object Books {
      * Zapisuje książkę i zaczyna odtwarzanie. [startIndex] = konkretny plik wybrany przez użytkownika;
      * null = wznów od zapamiętanego miejsca.
      */
-    fun play(player: Player, source: Source, folder: String, files: List<String>, startIndex: Int?) {
+    fun play(
+        player: Player,
+        source: Source,
+        folder: String,
+        files: List<String>,
+        startIndex: Int?,
+        coverPath: String? = null,
+    ) {
         val key = key(source.id, folder)
-        App.progress.saveBook(key, source.id, folder, titleOf(source, folder), files)
+        App.progress.saveBook(key, source.id, folder, titleOf(source, folder), files, coverPath)
         val p = App.progress.get(key) ?: return
         play(player, p, startIndex)
     }
@@ -94,12 +107,17 @@ object BookDownloader {
     private var job: Job? = null
     @Volatile private var writer: CacheWriter? = null
 
-    fun start(ctx: Context, bookKey: String, uris: List<android.net.Uri>) {
+    fun start(ctx: Context, bookKey: String, uris: List<android.net.Uri>, coverPath: String? = null) {
         cancel()
         val app = ctx.applicationContext
         job = App.scope.launch(Dispatchers.IO) {
             val ds = PlayerCache.cacheDataSourceFactory(app).createDataSource()
             try {
+                val progress = App.progress.get(bookKey)
+                val source = progress?.let { App.sources.get(it.sourceId) }
+                if (coverPath != null && progress != null && source != null) {
+                    runCatching { ArtworkStore.cacheCover(app, source, bookKey, coverPath) }
+                }
                 uris.forEachIndexed { i, u ->
                     ensureActive()
                     _state.value = State(bookKey, i, uris.size)

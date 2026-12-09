@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -57,6 +58,7 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionCommand
 import kotlinx.coroutines.delay
 import pl.biesforge.sluchacz.R
+import pl.biesforge.sluchacz.App
 import pl.biesforge.sluchacz.playback.SleepTimer
 
 private val SPEEDS = listOf(0.75f, 0.9f, 1.0f, 1.1f, 1.25f, 1.4f, 1.5f, 1.75f, 2.0f)
@@ -65,6 +67,8 @@ private val SLEEP_OPTIONS = listOf(10, 15, 20, 30, 45, 60, 90)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlayerScreen(controller: MediaController?, s: PlayerSnapshot, onBack: () -> Unit) {
+    val recent by App.progress.recent.collectAsState()
+    val currentBook = recent.firstOrNull { it.key == s.bookKey }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -81,6 +85,7 @@ fun PlayerScreen(controller: MediaController?, s: PlayerSnapshot, onBack: () -> 
         }
         Column(Modifier.fillMaxSize().padding(pad)) {
             Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                BookArtwork(progress = currentBook, modifier = Modifier.fillMaxWidth().height(220.dp).padding(bottom = 16.dp))
                 Text(
                     s.title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center,
                     maxLines = 2, overflow = TextOverflow.Ellipsis,
