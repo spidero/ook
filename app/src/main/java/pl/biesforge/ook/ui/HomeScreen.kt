@@ -1,6 +1,7 @@
 package pl.biesforge.ook.ui
 
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings as AndroidSettings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -215,6 +216,9 @@ private fun SettingsDialog(onDismiss: () -> Unit) {
                     stringResource(R.string.battery_optimization_hint, stringResource(R.string.app_name)),
                     style = MaterialTheme.typography.bodySmall,
                 )
+                TextButton(onClick = {
+                    ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://biesgames.eu/privacy/ook")))
+                }) { Text(stringResource(R.string.privacy_policy)) }
             }
         },
         confirmButton = {
