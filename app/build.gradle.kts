@@ -4,6 +4,17 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val uploadStoreFile = providers.environmentVariable("OOK_UPLOAD_STORE_FILE").orNull
+val uploadStorePassword = providers.environmentVariable("OOK_UPLOAD_STORE_PASSWORD").orNull
+val uploadKeyAlias = providers.environmentVariable("OOK_UPLOAD_KEY_ALIAS").orNull
+val uploadKeyPassword = providers.environmentVariable("OOK_UPLOAD_KEY_PASSWORD").orNull
+val uploadSigningValues = listOf(uploadStoreFile, uploadStorePassword, uploadKeyAlias, uploadKeyPassword)
+val releaseSigningEnabled = uploadSigningValues.all { !it.isNullOrBlank() }
+
+if (uploadSigningValues.any { !it.isNullOrBlank() } && !releaseSigningEnabled) {
+    throw GradleException("Set all OOK_UPLOAD_* signing environment variables to sign release builds.")
+}
+
 android {
     namespace = "pl.biesforge.ook"
     compileSdk = 35
@@ -16,10 +27,24 @@ android {
         versionName = "0.1.0"
     }
 
+    if (releaseSigningEnabled) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(uploadStoreFile!!)
+                storePassword = uploadStorePassword!!
+                keyAlias = uploadKeyAlias!!
+                keyPassword = uploadKeyPassword!!
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (releaseSigningEnabled) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
@@ -39,6 +64,9 @@ android {
     lint {
         // Media3: DataSource/Cache API są oznaczone jako @UnstableApi
         disable += "UnsafeOptInUsageError"
+    }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
     }
 }
 
@@ -62,4 +90,7 @@ dependencies {
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-guava:1.9.0")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.18.1")
 }
