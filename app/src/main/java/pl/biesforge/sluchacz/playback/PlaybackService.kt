@@ -202,7 +202,7 @@ class PlaybackService : MediaSessionService() {
             controller: MediaSession.ControllerInfo,
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
             val last = App.progress.last()
-                ?: return Futures.immediateFailedFuture(IllegalStateException("Brak ostatniej książki"))
+                ?: return Futures.immediateFailedFuture(IllegalStateException("No recent book"))
             val items = Books.items(last)
             val idx = last.index.coerceIn(0, items.lastIndex)
             return Futures.immediateFuture(

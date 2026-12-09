@@ -23,7 +23,7 @@ class FtpDataSource(private val source: Source) : BaseDataSource(/* isNetwork = 
 
     override fun open(dataSpec: DataSpec): Long {
         uri = dataSpec.uri
-        val path = dataSpec.uri.path ?: throw IOException("Brak ścieżki")
+        val path = dataSpec.uri.path ?: throw IOException("Missing path")
         transferInitializing(dataSpec)
 
         val c = Ftp.connect(source)
@@ -31,7 +31,7 @@ class FtpDataSource(private val source: Source) : BaseDataSource(/* isNetwork = 
         val size = Ftp.size(c, path)
         if (dataSpec.position > 0) c.setRestartOffset(dataSpec.position)
         stream = c.retrieveFileStream(path)
-            ?: throw IOException("FTP: nie można otworzyć pliku: ${c.replyString?.trim()}")
+            ?: throw IOException("FTP: failed to open file: ${c.replyString?.trim()}")
 
         bytesRemaining = when {
             dataSpec.length != C.LENGTH_UNSET.toLong() -> dataSpec.length
@@ -48,7 +48,7 @@ class FtpDataSource(private val source: Source) : BaseDataSource(/* isNetwork = 
         if (bytesRemaining == 0L) return C.RESULT_END_OF_INPUT
         val toRead = if (bytesRemaining == C.LENGTH_UNSET.toLong()) length
         else minOf(length.toLong(), bytesRemaining).toInt()
-        val n = stream?.read(buffer, offset, toRead) ?: throw IOException("Strumień zamknięty")
+        val n = stream?.read(buffer, offset, toRead) ?: throw IOException("Stream closed")
         if (n == -1) return C.RESULT_END_OF_INPUT
         if (bytesRemaining != C.LENGTH_UNSET.toLong()) bytesRemaining -= n
         bytesTransferred(n)

@@ -35,7 +35,7 @@ class SourceDataSource(private val repo: SourceRepository) : DataSource {
             return openWith(http(null), dataSpec)
         }
         val source = repo.get(uri.authority.orEmpty())
-            ?: throw IOException("Źródło zostało usunięte (${uri.authority})")
+            ?: throw IOException("Source was deleted (${uri.authority})")
         val path = uri.path ?: "/"
         return when (source.type) {
             SourceType.HTTP -> openWith(
@@ -47,7 +47,7 @@ class SourceDataSource(private val repo: SourceRepository) : DataSource {
     }
 
     private fun http(auth: String?): DataSource = DefaultHttpDataSource.Factory()
-        .setUserAgent("Sluchacz/0.1 (Android)")
+        .setUserAgent("OokAudiobookPlayer/0.1 (Android)")
         .setConnectTimeoutMs(15_000)
         .setReadTimeoutMs(30_000)
         .setAllowCrossProtocolRedirects(true)
@@ -61,7 +61,7 @@ class SourceDataSource(private val repo: SourceRepository) : DataSource {
     }
 
     override fun read(buffer: ByteArray, offset: Int, length: Int): Int =
-        delegate?.read(buffer, offset, length) ?: throw IOException("Nie otwarto źródła")
+        delegate?.read(buffer, offset, length) ?: throw IOException("Source not opened")
 
     override fun getUri(): Uri? = delegate?.uri
 

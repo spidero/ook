@@ -9,7 +9,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "pl.biesforge.sluchacz"
+        applicationId = "pl.biesforge.ook"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

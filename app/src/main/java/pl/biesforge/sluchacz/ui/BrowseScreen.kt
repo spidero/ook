@@ -42,12 +42,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.media3.session.MediaController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import pl.biesforge.sluchacz.App
+import pl.biesforge.sluchacz.R
 import pl.biesforge.sluchacz.playback.BookDownloader
 import pl.biesforge.sluchacz.playback.Books
 import pl.biesforge.sluchacz.playback.PlayerCache
@@ -75,7 +77,7 @@ fun BrowseScreen(
     val recent by App.progress.recent.collectAsState()
 
     if (source == null) {
-        Text("Źródło zostało usunięte", Modifier.padding(16.dp))
+        Text(stringResource(R.string.source_deleted), Modifier.padding(16.dp))
         return
     }
     val bookKey = Books.key(source.id, path)
@@ -100,7 +102,7 @@ fun BrowseScreen(
                     cached = withContext(Dispatchers.IO) {
                         p.files.filter { PlayerCache.isFullyCached(ctx, SourceUris.of(source.id, it)) }.toSet()
                     }
-                    error = "Brak połączenia – lista z pamięci (${e.message})"
+                    error = ctx.getString(R.string.offline_cached_list, e.message ?: e.javaClass.simpleName)
                 } else {
                     error = e.message ?: e.javaClass.simpleName
                 }
@@ -123,8 +125,8 @@ fun BrowseScreen(
                         )
                     }
                 },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Wstecz") } },
-                actions = { IconButton(onClick = { entries = null; reload++ }) { Icon(Icons.Default.Refresh, "Odśwież") } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) } },
+                actions = { IconButton(onClick = { entries = null; reload++ }) { Icon(Icons.Default.Refresh, stringResource(R.string.action_refresh)) } },
             )
         },
     ) { pad ->
@@ -145,23 +147,23 @@ fun BrowseScreen(
                             Icon(Icons.Default.PlayArrow, null)
                             Text(
                                 if (progress != null && (progress.index > 0 || progress.positionMs > 0))
-                                    "Kontynuuj (${progress.index + 1}/${files.size} · ${formatTime(progress.positionMs)})"
-                                else "Słuchaj od początku",
+                                    stringResource(R.string.continue_chapter, progress.index + 1, files.size, formatTime(progress.positionMs))
+                                else stringResource(R.string.play_from_start),
                             )
                         }
                     }
                     val dl = download?.takeIf { it.bookKey == bookKey }
                     when {
                         dl != null && dl.running -> {
-                            Text("Pobieranie ${dl.done + 1}/${dl.total} · ${formatBytes(dl.currentBytes)}")
+                            Text(stringResource(R.string.downloading_progress, dl.done + 1, dl.total, formatBytes(dl.currentBytes)))
                             LinearProgressIndicator(
                                 progress = { dl.done.toFloat() / dl.total },
                                 modifier = Modifier.fillMaxWidth(),
                             )
-                            TextButton(onClick = { BookDownloader.cancel() }) { Text("Przerwij pobieranie") }
+                            TextButton(onClick = { BookDownloader.cancel() }) { Text(stringResource(R.string.download_cancel)) }
                         }
                         cached.size == files.size -> Text(
-                            "✓ Cała książka w cache – działa offline",
+                            stringResource(R.string.full_book_cached),
                             color = MaterialTheme.colorScheme.secondary,
                         )
                         else -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -170,11 +172,11 @@ fun BrowseScreen(
                                 BookDownloader.start(ctx, bookKey, filePaths.map { SourceUris.of(source.id, it) })
                             }) {
                                 Icon(Icons.Default.Download, null)
-                                Text(" Pobierz do cache (${cached.size}/${files.size})")
+                                Text(" " + stringResource(R.string.download_to_cache, cached.size, files.size))
                             }
                         }
                     }
-                    dl?.error?.let { Text("Błąd pobierania: $it", color = MaterialTheme.colorScheme.error) }
+                    dl?.error?.let { Text(stringResource(R.string.download_error, it), color = MaterialTheme.colorScheme.error) }
                 }
             }
 
@@ -201,7 +203,7 @@ fun BrowseScreen(
                                 },
                                 supportingContent = if (e.size > 0) ({ Text(formatBytes(e.size)) }) else null,
                                 leadingContent = { Icon(Icons.Default.AudioFile, null) },
-                                trailingContent = if (e.path in cached) ({ Icon(Icons.Default.CloudDone, "W cache") }) else null,
+                                trailingContent = if (e.path in cached) ({ Icon(Icons.Default.CloudDone, stringResource(R.string.in_cache)) }) else null,
                                 modifier = Modifier.clickable(enabled = controller != null) {
                                     controller?.let { Books.play(it, source, path, filePaths, fileIdx); onPlaying() }
                                 },

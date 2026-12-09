@@ -51,11 +51,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.media3.session.MediaController
 import pl.biesforge.sluchacz.App
+import pl.biesforge.sluchacz.R
 import pl.biesforge.sluchacz.data.Settings
 import pl.biesforge.sluchacz.data.Source
 import pl.biesforge.sluchacz.playback.Books
@@ -77,29 +79,33 @@ fun HomeScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Słuchacz") },
+                title = { Text(stringResource(R.string.app_name)) },
                 actions = {
-                    IconButton(onClick = { showSettings = true }) { Icon(Icons.Default.Settings, "Ustawienia") }
+                    IconButton(onClick = { showSettings = true }) {
+                        Icon(Icons.Default.Settings, stringResource(R.string.settings_title))
+                    }
                 },
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onAddSource) { Icon(Icons.Default.Add, "Dodaj źródło") }
+            FloatingActionButton(onClick = onAddSource) {
+                Icon(Icons.Default.Add, stringResource(R.string.add_source))
+            }
         },
     ) { pad ->
         LazyColumn(Modifier.fillMaxSize().padding(pad)) {
             if (recent.isNotEmpty()) {
-                item { SectionHeader("Ostatnio słuchane") }
+                item { SectionHeader(stringResource(R.string.recently_played)) }
                 items(recent.take(6), key = { "r" + it.key }) { b ->
                     ListItem(
                         headlineContent = { Text(b.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         supportingContent = {
-                            Text("Rozdział ${b.index + 1}/${b.files.size} · ${formatTime(b.positionMs)}")
+                            Text(stringResource(R.string.chapter_progress, b.index + 1, b.files.size, formatTime(b.positionMs)))
                         },
                         leadingContent = { Icon(Icons.Default.MenuBook, null) },
                         trailingContent = {
                             IconButton(onClick = { App.progress.delete(b.key) }) {
-                                Icon(Icons.Default.Close, "Usuń z listy")
+                                Icon(Icons.Default.Close, stringResource(R.string.remove_from_list))
                             }
                         },
                         modifier = Modifier.clickable(enabled = controller != null) {
@@ -110,12 +116,11 @@ fun HomeScreen(
                 item { HorizontalDivider() }
             }
 
-            item { SectionHeader("Źródła") }
+            item { SectionHeader(stringResource(R.string.sources_header)) }
             if (sources.isEmpty()) {
                 item {
                     Text(
-                        "Dodaj źródło (+): serwer HTTP z listingiem katalogów albo FTP. " +
-                            "Każdy katalog z plikami audio to jedna książka.",
+                        stringResource(R.string.sources_empty_hint),
                         modifier = Modifier.padding(16.dp),
                         style = MaterialTheme.typography.bodyMedium,
                     )
@@ -127,7 +132,9 @@ fun HomeScreen(
                     supportingContent = { Text("${s.type.label} · ${s.url}", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     leadingContent = { Icon(Icons.Default.Cloud, null) },
                     trailingContent = {
-                        IconButton(onClick = { onEditSource(s.id) }) { Icon(Icons.Default.Edit, "Edytuj") }
+                        IconButton(onClick = { onEditSource(s.id) }) {
+                            Icon(Icons.Default.Edit, stringResource(R.string.action_edit))
+                        }
                     },
                     modifier = Modifier.clickable { onOpenSource(s) },
                 )
@@ -157,30 +164,29 @@ private fun SettingsDialog(onDismiss: () -> Unit) {
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Ustawienia") },
+        title = { Text(stringResource(R.string.settings_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = sizeText,
                     onValueChange = { sizeText = it.filter(Char::isDigit) },
-                    label = { Text("Maks. rozmiar cache (MB)") },
-                    supportingText = { Text("Zmiana działa po ponownym uruchomieniu aplikacji") },
+                    label = { Text(stringResource(R.string.cache_max_size_label)) },
+                    supportingText = { Text(stringResource(R.string.cache_size_restart_hint)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                 )
-                Text("Zajęte: ${formatBytes(used)}")
+                Text(stringResource(R.string.cache_used, formatBytes(used)))
                 OutlinedButton(onClick = { PlayerCache.clear(ctx); used = PlayerCache.usedBytes(ctx) }) {
-                    Text("Wyczyść cache")
+                    Text(stringResource(R.string.cache_clear))
                 }
                 OutlinedButton(onClick = {
                     ctx.startActivity(
                         Intent(AndroidSettings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     )
-                }) { Text("Optymalizacja baterii…") }
+                }) { Text(stringResource(R.string.battery_optimization)) }
                 Text(
-                    "Jeśli telefon ubija odtwarzanie przy zgaszonym ekranie (Xiaomi, Huawei, Samsung), " +
-                        "wyłącz dla Słuchacza optymalizację baterii.",
+                    stringResource(R.string.battery_optimization_hint, stringResource(R.string.app_name)),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -189,9 +195,9 @@ private fun SettingsDialog(onDismiss: () -> Unit) {
             TextButton(onClick = {
                 sizeText.toLongOrNull()?.let { Settings.setCacheSizeMb(ctx, it) }
                 onDismiss()
-            }) { Text("Zapisz") }
+            }) { Text(stringResource(R.string.action_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Anuluj") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -216,7 +222,7 @@ fun MiniPlayer(controller: MediaController?, s: PlayerSnapshot, onClick: () -> U
                 }
                 Spacer(Modifier.width(8.dp))
                 IconButton(onClick = { controller?.togglePlay() }) {
-                    Icon(if (s.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, "Odtwórz/pauza")
+                    Icon(if (s.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, stringResource(R.string.action_play_pause))
                 }
             }
         }

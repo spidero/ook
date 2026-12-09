@@ -12,7 +12,7 @@ import java.time.Duration
 object Ftp {
     fun connect(s: Source): FTPClient {
         val u = s.uri
-        val host = u.host ?: throw IOException("Brak hosta w adresie FTP")
+        val host = u.host ?: throw IOException("Missing host in FTP URL")
         val c: FTPClient = if (s.type == SourceType.FTPS) FTPSClient(false) else FTPClient()
         c.controlEncoding = "UTF-8"
         c.setConnectTimeout(15_000)
@@ -21,14 +21,14 @@ object Ftp {
         c.connect(host, if (u.port > 0) u.port else 21)
         if (!FTPReply.isPositiveCompletion(c.replyCode)) {
             close(c)
-            throw IOException("FTP: serwer odrzucił połączenie (${c.replyCode})")
+            throw IOException("FTP: connection rejected (${c.replyCode})")
         }
         c.setSoTimeout(30_000)
         val user = s.user.ifEmpty { "anonymous" }
         val pass = if (s.user.isEmpty()) "anonymous@" else s.password
         if (!c.login(user, pass)) {
             close(c)
-            throw IOException("FTP: błędny login lub hasło")
+            throw IOException("FTP: invalid username or password")
         }
         if (c is FTPSClient) {
             c.execPBSZ(0)
@@ -62,7 +62,7 @@ object FtpBrowser : RemoteBrowser {
         val dir = if (path.endsWith("/")) path else "$path/"
         val c = Ftp.connect(source)
         try {
-            if (!c.changeWorkingDirectory(dir)) throw IOException("FTP: nie ma katalogu $dir")
+            if (!c.changeWorkingDirectory(dir)) throw IOException("FTP: folder not found: $dir")
             val files = c.listFiles() ?: emptyArray()
             return files.filterNotNull()
                 .filter { it.name != "." && it.name != ".." }

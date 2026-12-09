@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ook Audiobook Player</string>
+
+    <!-- Common -->
+    <string name="action_back">Wstecz</string>
+    <string name="action_save">Zapisz</string>
+    <string name="action_cancel">Anuluj</string>
+    <string name="action_delete">Usuń</string>
+    <string name="action_edit">Edytuj</string>
+    <string name="action_refresh">Odśwież</string>
+    <string name="action_play_pause">Odtwórz/pauza</string>
+    <string name="error_with_message">Błąd: %1$s</string>
+
+    <!-- Home -->
+    <string name="settings_title">Ustawienia</string>
+    <string name="add_source">Dodaj źródło</string>
+    <string name="recently_played">Ostatnio słuchane</string>
+    <string name="chapter_progress">Rozdział %1$d/%2$d · %3$s</string>
+    <string name="remove_from_list">Usuń z listy</string>
+    <string name="sources_header">Źródła</string>
+    <string name="sources_empty_hint">Dodaj źródło (+): serwer HTTP z listingiem katalogów albo FTP. Każdy katalog z plikami audio to jedna książka.</string>
+    <string name="cache_max_size_label">Maks. rozmiar cache (MB)</string>
+    <string name="cache_size_restart_hint">Zmiana działa po ponownym uruchomieniu aplikacji</string>
+    <string name="cache_used">Zajęte: %1$s</string>
+    <string name="cache_clear">Wyczyść cache</string>
+    <string name="battery_optimization">Optymalizacja baterii…</string>
+    <string name="battery_optimization_hint">Jeśli telefon ubija odtwarzanie przy zgaszonym ekranie (Xiaomi, Huawei, Samsung), wyłącz dla %1$s optymalizację baterii.</string>
+
+    <!-- Edit source -->
+    <string name="source_new">Nowe źródło</string>
+    <string name="source_edit">Edytuj źródło</string>
+    <string name="source_default_name">Źródło</string>
+    <string name="source_name">Nazwa</string>
+    <string name="source_url">Adres</string>
+    <string name="source_url_hint_http">https://serwer.pl/audiobooki/</string>
+    <string name="source_url_hint_ftp">ftp://192.168.1.10:21/audiobooki</string>
+    <string name="source_user">Login (opcjonalnie)</string>
+    <string name="source_password_or_token">Hasło / token Bearer</string>
+    <string name="source_password">Hasło</string>
+    <string name="source_ftp_passive">Tryb pasywny (zalecany)</string>
+    <string name="source_hint_http">Katalog musi mieć włączony listing plików (np. nginx: autoindex on). Login+hasło = HTTP Basic; samo hasło bez loginu = token Bearer.</string>
+    <string name="source_hint_ftp">Zwykły FTP – hasło leci otwartym tekstem, używaj w sieci domowej/VPN.</string>
+    <string name="source_hint_ftps">FTP z szyfrowaniem TLS (explicit, AUTH TLS).</string>
+    <string name="source_test">Testuj</string>
+    <string name="source_connecting">Łączenie…</string>
+    <string name="source_test_ok">OK – katalogów: %1$d, plików audio: %2$d</string>
+
+    <!-- Browse -->
+    <string name="source_deleted">Źródło zostało usunięte</string>
+    <string name="offline_cached_list">Brak połączenia – lista z pamięci (%1$s)</string>
+    <string name="continue_chapter">Kontynuuj (%1$d/%2$d · %3$s)</string>
+    <string name="play_from_start">Słuchaj od początku</string>
+    <string name="downloading_progress">Pobieranie %1$d/%2$d · %3$s</string>
+    <string name="download_cancel">Przerwij pobieranie</string>
+    <string name="full_book_cached">Cała książka w cache – działa offline</string>
+    <string name="download_to_cache">Pobierz do cache (%1$d/%2$d)</string>
+    <string name="download_error">Błąd pobierania: %1$s</string>
+    <string name="in_cache">W cache</string>
+
+    <!-- Player -->
+    <string name="player_title">Odtwarzacz</string>
+    <string name="nothing_playing">Nic nie jest odtwarzane</string>
+    <string name="chapter_of">Rozdział %1$d z %2$d</string>
+    <string name="chapter_previous">Poprzedni rozdział</string>
+    <string name="chapter_next">Następny rozdział</string>
+    <string name="seek_back_30">-30 s</string>
+    <string name="seek_forward_30">+30 s</string>
+    <string name="sleep_in">Wyłącz za %1$s</string>
+    <string name="sleep_end_of_chapter">Koniec rozdziału</string>
+    <string name="sleep_timer">Wyłącznik</string>
+    <string name="sleep_turn_off">Wyłącz wyłącznik</string>
+    <string name="sleep_minutes">%1$d min</string>
+    <string name="sleep_at_end_of_chapter">Na końcu rozdziału</string>
+    <string name="chapter_number">Rozdział %1$d</string>
+</resources>

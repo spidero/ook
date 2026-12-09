@@ -32,6 +32,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -39,6 +41,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import pl.biesforge.sluchacz.App
+import pl.biesforge.sluchacz.R
 import pl.biesforge.sluchacz.data.Source
 import pl.biesforge.sluchacz.data.SourceType
 import pl.biesforge.sluchacz.remote.Remote
@@ -55,12 +58,13 @@ fun EditSourceScreen(id: String?, onDone: () -> Unit) {
     var passive by remember { mutableStateOf(existing?.ftpPassive ?: true) }
     var testResult by remember { mutableStateOf<String?>(null) }
     var testing by remember { mutableStateOf(false) }
+    val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
 
     fun build(): Source {
         val u = Source.normalizeUrl(type, url)
         val base = Source(
-            name = name.ifBlank { android.net.Uri.parse(u).host ?: "Źródło" },
+            name = name.ifBlank { android.net.Uri.parse(u).host ?: ctx.getString(R.string.source_default_name) },
             type = type, url = u, user = user.trim(), password = password, ftpPassive = passive,
         )
         return if (existing != null) base.copy(id = existing.id) else base
@@ -69,14 +73,14 @@ fun EditSourceScreen(id: String?, onDone: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (existing == null) "Nowe źródło" else "Edytuj źródło") },
+                title = { Text(stringResource(if (existing == null) R.string.source_new else R.string.source_edit)) },
                 navigationIcon = {
-                    IconButton(onClick = onDone) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Wstecz") }
+                    IconButton(onClick = onDone) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) }
                 },
                 actions = {
                     if (existing != null) {
                         IconButton(onClick = { App.sources.delete(existing.id); onDone() }) {
-                            Icon(Icons.Default.Delete, "Usuń")
+                            Icon(Icons.Default.Delete, stringResource(R.string.action_delete))
                         }
                     }
                 },
@@ -92,12 +96,12 @@ fun EditSourceScreen(id: String?, onDone: () -> Unit) {
                     FilterChip(selected = type == t, onClick = { type = t }, label = { Text(t.label) })
                 }
             }
-            OutlinedTextField(name, { name = it }, label = { Text("Nazwa") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.source_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(
                 url, { url = it },
-                label = { Text("Adres") },
+                label = { Text(stringResource(R.string.source_url)) },
                 placeholder = {
-                    Text(if (type == SourceType.HTTP) "https://serwer.pl/audiobooki/" else "ftp://192.168.1.10:21/audiobooki")
+                    Text(stringResource(if (type == SourceType.HTTP) R.string.source_url_hint_http else R.string.source_url_hint_ftp))
                 },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
@@ -105,12 +109,14 @@ fun EditSourceScreen(id: String?, onDone: () -> Unit) {
             )
             OutlinedTextField(
                 user, { user = it },
-                label = { Text("Login (opcjonalnie)") },
+                label = { Text(stringResource(R.string.source_user)) },
                 singleLine = true, modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 password, { password = it },
-                label = { Text(if (type == SourceType.HTTP && user.isBlank()) "Hasło / token Bearer" else "Hasło") },
+                label = {
+                    Text(stringResource(if (type == SourceType.HTTP && user.isBlank()) R.string.source_password_or_token else R.string.source_password))
+                },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -119,16 +125,17 @@ fun EditSourceScreen(id: String?, onDone: () -> Unit) {
             if (type != SourceType.HTTP) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(passive, { passive = it })
-                    Text("Tryb pasywny (zalecany)")
+                    Text(stringResource(R.string.source_ftp_passive))
                 }
             }
             Text(
-                when (type) {
-                    SourceType.HTTP -> "Katalog musi mieć włączony listing plików (np. nginx: autoindex on). " +
-                        "Login+hasło = HTTP Basic; samo hasło bez loginu = token Bearer."
-                    SourceType.FTP -> "Zwykły FTP – hasło leci otwartym tekstem, używaj w sieci domowej/VPN."
-                    SourceType.FTPS -> "FTP z szyfrowaniem TLS (explicit, AUTH TLS)."
-                },
+                stringResource(
+                    when (type) {
+                        SourceType.HTTP -> R.string.source_hint_http
+                        SourceType.FTP -> R.string.source_hint_ftp
+                        SourceType.FTPS -> R.string.source_hint_ftps
+                    },
+                ),
                 style = MaterialTheme.typography.bodySmall,
             )
 
@@ -137,23 +144,23 @@ fun EditSourceScreen(id: String?, onDone: () -> Unit) {
                     enabled = !testing && url.isNotBlank(),
                     onClick = {
                         testing = true
-                        testResult = "Łączenie…"
+                        testResult = ctx.getString(R.string.source_connecting)
                         scope.launch {
                             val s = build()
                             testResult = withContext(Dispatchers.IO) {
                                 runCatching { Remote.browser(s).list(s, s.rootPath) }.fold(
-                                    { l -> "OK – katalogów: ${l.count { it.isDir }}, plików audio: ${l.count { !it.isDir }}" },
-                                    { e -> "Błąd: ${e.message ?: e.javaClass.simpleName}" },
+                                    { l -> ctx.getString(R.string.source_test_ok, l.count { it.isDir }, l.count { !it.isDir }) },
+                                    { e -> ctx.getString(R.string.error_with_message, e.message ?: e.javaClass.simpleName) },
                                 )
                             }
                             testing = false
                         }
                     },
-                ) { Text("Testuj") }
+                ) { Text(stringResource(R.string.source_test)) }
                 Button(
                     enabled = url.isNotBlank(),
                     onClick = { App.sources.upsert(build()); onDone() },
-                ) { Text("Zapisz") }
+                ) { Text(stringResource(R.string.action_save)) }
             }
             testResult?.let { Text(it) }
         }

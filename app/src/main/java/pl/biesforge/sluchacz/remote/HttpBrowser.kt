@@ -25,8 +25,8 @@ object HttpBrowser : RemoteBrowser {
         try {
             when (val code = conn.responseCode) {
                 in 200..299 -> Unit
-                401, 403 -> throw IOException("HTTP $code – brak dostępu (sprawdź login/hasło)")
-                404 -> throw IOException("HTTP 404 – nie ma takiego katalogu")
+                401, 403 -> throw IOException("HTTP $code – access denied (check username/password)")
+                404 -> throw IOException("HTTP 404 – folder not found")
                 else -> throw IOException("HTTP $code")
             }
             val html = conn.inputStream.bufferedReader().use { it.readText() }
