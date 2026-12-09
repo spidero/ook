@@ -21,6 +21,7 @@ interface RemoteBrowser {
 object Remote {
     fun browser(s: Source): RemoteBrowser = when (s.type) {
         SourceType.HTTP -> HttpBrowser
+        SourceType.WEBDAV -> WebDavBrowser
         SourceType.FTP, SourceType.FTPS -> FtpBrowser
     }
 

@@ -6,6 +6,7 @@ import java.util.UUID
 
 enum class SourceType(val label: String, val scheme: String) {
     HTTP("HTTP(S)", "https"),
+    WEBDAV("WebDAV", "dav"),
     FTP("FTP", "ftp"),
     FTPS("FTPS", "ftps"),
 }
@@ -13,6 +14,7 @@ enum class SourceType(val label: String, val scheme: String) {
 /**
  * Źródło plików.
  *  - HTTP: url np. https://serwer.pl/audiobooki/ (katalog z listingiem nginx/Apache autoindex).
+ *  - WebDAV: url np. dav://serwer.pl/audiobooki/ albo davs://serwer.pl/audiobooki/.
  *    Logowanie: Basic (login + hasło) albo Bearer (pusty login, token w polu hasła).
  *  - FTP / FTPS (explicit TLS): url np. ftp://192.168.1.10:21/audiobooki
  */
@@ -50,11 +52,18 @@ data class Source(
             ftpPassive = o.optBoolean("ftpPassive", true),
         )
 
-        /** Dopisuje schemat, jeśli użytkownik go pominął, i poprawia http/https dla typu HTTP. */
+        /** Adds a default scheme and maps the WebDAV dav/davs aliases to http/https. */
         fun normalizeUrl(type: SourceType, raw: String): String {
             val t = raw.trim()
             if (t.isEmpty()) return t
-            return if ("://" in t) t else "${type.scheme}://$t"
+            val withScheme = if ("://" in t) t else "${type.scheme}://$t"
+            return if (type == SourceType.WEBDAV) {
+                when {
+                    withScheme.startsWith("dav://", ignoreCase = true) -> "http://${withScheme.substringAfter("://")}"
+                    withScheme.startsWith("davs://", ignoreCase = true) -> "https://${withScheme.substringAfter("://")}"
+                    else -> withScheme
+                }
+            } else withScheme
         }
     }
 }

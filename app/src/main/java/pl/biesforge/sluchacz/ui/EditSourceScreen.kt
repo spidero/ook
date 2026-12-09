@@ -101,7 +101,11 @@ fun EditSourceScreen(id: String?, onDone: () -> Unit) {
                 url, { url = it },
                 label = { Text(stringResource(R.string.source_url)) },
                 placeholder = {
-                    Text(stringResource(if (type == SourceType.HTTP) R.string.source_url_hint_http else R.string.source_url_hint_ftp))
+                    Text(stringResource(when (type) {
+                        SourceType.HTTP -> R.string.source_url_hint_http
+                        SourceType.WEBDAV -> R.string.source_url_hint_webdav
+                        SourceType.FTP, SourceType.FTPS -> R.string.source_url_hint_ftp
+                    }))
                 },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
@@ -115,14 +119,14 @@ fun EditSourceScreen(id: String?, onDone: () -> Unit) {
             OutlinedTextField(
                 password, { password = it },
                 label = {
-                    Text(stringResource(if (type == SourceType.HTTP && user.isBlank()) R.string.source_password_or_token else R.string.source_password))
+                    Text(stringResource(if ((type == SourceType.HTTP || type == SourceType.WEBDAV) && user.isBlank()) R.string.source_password_or_token else R.string.source_password))
                 },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 modifier = Modifier.fillMaxWidth(),
             )
-            if (type != SourceType.HTTP) {
+            if (type == SourceType.FTP || type == SourceType.FTPS) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(passive, { passive = it })
                     Text(stringResource(R.string.source_ftp_passive))
@@ -132,6 +136,7 @@ fun EditSourceScreen(id: String?, onDone: () -> Unit) {
                 stringResource(
                     when (type) {
                         SourceType.HTTP -> R.string.source_hint_http
+                        SourceType.WEBDAV -> R.string.source_hint_webdav
                         SourceType.FTP -> R.string.source_hint_ftp
                         SourceType.FTPS -> R.string.source_hint_ftps
                     },

@@ -34,12 +34,14 @@
     <string name="source_name">Name</string>
     <string name="source_url">Address</string>
     <string name="source_url_hint_http">https://example.com/audiobooks/</string>
+    <string name="source_url_hint_webdav">davs://example.com/audiobooks/</string>
     <string name="source_url_hint_ftp">ftp://192.168.1.10:21/audiobooks</string>
     <string name="source_user">Username (optional)</string>
     <string name="source_password_or_token">Password / Bearer token</string>
     <string name="source_password">Password</string>
     <string name="source_ftp_passive">Passive mode (recommended)</string>
     <string name="source_hint_http">Directory listing must be enabled (e.g. nginx: autoindex on). Username+password = HTTP Basic; password without username = Bearer token.</string>
+    <string name="source_hint_webdav">WebDAV directory listing via PROPFIND. Use dav:// for HTTP or davs:// for HTTPS. Username+password = HTTP Basic; password without username = Bearer token.</string>
     <string name="source_hint_ftp">Plain FTP – password is sent in cleartext, use on a home network or VPN.</string>
     <string name="source_hint_ftps">FTP with TLS encryption (explicit, AUTH TLS).</string>
     <string name="source_test">Test</string>

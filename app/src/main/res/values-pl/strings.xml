@@ -34,12 +34,14 @@
     <string name="source_name">Nazwa</string>
     <string name="source_url">Adres</string>
     <string name="source_url_hint_http">https://serwer.pl/audiobooki/</string>
+    <string name="source_url_hint_webdav">davs://serwer.pl/audiobooki/</string>
     <string name="source_url_hint_ftp">ftp://192.168.1.10:21/audiobooki</string>
     <string name="source_user">Login (opcjonalnie)</string>
     <string name="source_password_or_token">Hasło / token Bearer</string>
     <string name="source_password">Hasło</string>
     <string name="source_ftp_passive">Tryb pasywny (zalecany)</string>
     <string name="source_hint_http">Katalog musi mieć włączony listing plików (np. nginx: autoindex on). Login+hasło = HTTP Basic; samo hasło bez loginu = token Bearer.</string>
+    <string name="source_hint_webdav">Listowanie katalogu WebDAV przez PROPFIND. Użyj dav:// dla HTTP lub davs:// dla HTTPS. Login+hasło = HTTP Basic; samo hasło bez loginu = token Bearer.</string>
     <string name="source_hint_ftp">Zwykły FTP – hasło leci otwartym tekstem, używaj w sieci domowej/VPN.</string>
     <string name="source_hint_ftps">FTP z szyfrowaniem TLS (explicit, AUTH TLS).</string>
     <string name="source_test">Testuj</string>
