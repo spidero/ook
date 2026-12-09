@@ -30,5 +30,5 @@ For a local signed bundle, set `OOK_UPLOAD_STORE_FILE`, `OOK_UPLOAD_STORE_PASSWO
 ## Play Console setup still required
 
 - Enroll the app in Play App Signing and register this upload certificate.
-- Publish a privacy policy URL and complete the Data Safety and Foreground Service declarations in Play Console.
+- Complete and review `docs/privacy-policy.md`, fill in the publisher and contact details, publish it on a public HTTPS page, add its link in the app and Play listing, and complete the Data Safety and Foreground Service declarations in Play Console. Google requires a public, globally accessible policy page and an in-app policy link; see [Google Play's User Data policy](https://support.google.com/googleplay/android-developer/answer/10144311) and [app preparation guide](https://support.google.com/googleplay/android-developer/answer/9859455).
 - Review the Play Console security report for the app's support of cleartext HTTP/FTP connections.
