@@ -20,9 +20,11 @@ A book is a directory of audio files. Ook supports common formats including MP3,
 
 ## Screenshots
 
-![Ook home screen on Android](docs/screenshots/home.png)
+The library screenshots use fictional sample books and covers.
 
-![Ook home screen in landscape](docs/screenshots/home-landscape.png)
+![Ook library on a phone](docs/screenshots/library-portrait.png)
+
+![Ook library in landscape](docs/screenshots/library-landscape.png)
 
 ## Requirements
 
