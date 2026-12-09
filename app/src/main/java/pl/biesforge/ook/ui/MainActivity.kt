@@ -2,6 +2,7 @@ package pl.biesforge.ook.ui
 
 import android.Manifest
 import android.content.ComponentName
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -20,8 +21,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.lifecycleScope
@@ -36,6 +41,39 @@ sealed interface Screen {
     data class EditSource(val id: String?) : Screen
     data class Browse(val sourceId: String, val path: String) : Screen
     data object Player : Screen
+}
+
+private val ScreenStackSaver: Saver<SnapshotStateList<Screen>, Any> = listSaver(
+    save = { stack -> stack.map(::encodeScreen) },
+    restore = { saved ->
+        saved.mapNotNull(::decodeScreen)
+            .ifEmpty { listOf(Screen.Home) }
+            .let { screens ->
+                if (screens.first() == Screen.Home) screens else listOf(Screen.Home) + screens
+            }
+            .toMutableStateList()
+    },
+)
+
+private fun encodeScreen(screen: Screen): String = when (screen) {
+    Screen.Home -> "home"
+    Screen.Player -> "player"
+    is Screen.EditSource -> screen.id?.let { "edit|id|${Uri.encode(it)}" } ?: "edit|new"
+    is Screen.Browse -> "browse|${Uri.encode(screen.sourceId)}|${Uri.encode(screen.path)}"
+}
+
+private fun decodeScreen(value: String): Screen? {
+    val parts = value.split('|')
+    return when {
+        value == "home" -> Screen.Home
+        value == "player" -> Screen.Player
+        parts.size == 2 && parts[0] == "edit" && parts[1] == "new" -> Screen.EditSource(null)
+        parts.size == 3 && parts[0] == "edit" && parts[1] == "id" ->
+            Screen.EditSource(Uri.decode(parts[2]))
+        parts.size == 3 && parts[0] == "browse" ->
+            Screen.Browse(Uri.decode(parts[1]), Uri.decode(parts[2]))
+        else -> null
+    }
 }
 
 class MainActivity : ComponentActivity() {
@@ -82,7 +120,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun AppRoot(controller: MediaController?) {
-    val stack = remember { mutableStateListOf<Screen>(Screen.Home) }
+    val stack = rememberSaveable(saver = ScreenStackSaver) { mutableStateListOf(Screen.Home) }
     val current = stack.last()
     fun push(s: Screen) = stack.add(s)
     fun pop() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
