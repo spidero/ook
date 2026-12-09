@@ -6,6 +6,7 @@ A simple audiobook player that plays with the screen off and reads files from **
 |---|---|---|
 | HTTP / HTTPS | `https://example.com/audiobooks/` | none, **Basic** (username + password) or **Bearer** (token only in the password field) |
 | WebDAV | `dav://` (HTTP) or `davs://` (HTTPS), e.g. `davs://example.com/audiobooks/` | none, **Basic** (username + password) or **Bearer** (token only in the password field) |
+| Local folder | Selected with Android's folder picker | Android's persisted folder permission |
 | FTP | `ftp://192.168.1.10:21/audiobooks` | anonymous or username + password, passive/active mode |
 | FTPS | `ftps://example.com/audiobooks` | same as FTP, TLS-encrypted connection (explicit, AUTH TLS) |
 
@@ -19,6 +20,7 @@ A simple audiobook player that plays with the screen off and reads files from **
 - **Disk cache** (LRU, 4 GB by default, configurable in settings): anything played once is served locally on subsequent plays
 - **"Download to cache"** – downloads the entire book for offline listening (e.g. in a car or in the mountains); shows a cached icon next to files already in cache
 - Offline resume – the book's file list is remembered, so cached tracks remain playable without network access
+- Local SAF folders play directly from the selected device folder without copying audio into the cache
 - Per-book progress tracking (chapter + position, saved every 5 s)
 - ±30 s seek, chapter skipping, chapter list
 - Playback speed 0.75x–2x (remembered)
@@ -64,6 +66,7 @@ UI (Compose) ──MediaController──▶ PlaybackService (MediaSession + ExoP
                                   SourceDataSource ── src://<id>/<path>
                                      ├─ HTTP(S): DefaultHttpDataSource + Authorization header
                                      ├─ WebDAV: PROPFIND listing, HTTP(S) playback
+                                     ├─ Local SAF: ContentResolver + ContentDataSource (no audio cache)
                                      └─ FTP/FTPS: FtpDataSource (commons-net, REST = seeking)
 ```
 

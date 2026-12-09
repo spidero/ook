@@ -1,12 +1,15 @@
 package pl.biesforge.sluchacz.playback
 
 import android.net.Uri
+import androidx.media3.datasource.ContentDataSource
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.TransferListener
+import pl.biesforge.sluchacz.App
 import pl.biesforge.sluchacz.data.SourceRepository
 import pl.biesforge.sluchacz.data.SourceType
+import pl.biesforge.sluchacz.remote.LocalBrowser
 import pl.biesforge.sluchacz.remote.Remote
 import java.io.IOException
 
@@ -43,6 +46,10 @@ class SourceDataSource(private val repo: SourceRepository) : DataSource {
                 dataSpec.buildUpon().setUri(Remote.httpUrl(source, path)).build(),
             )
             SourceType.FTP, SourceType.FTPS -> openWith(FtpDataSource(source), dataSpec)
+            SourceType.LOCAL -> openWith(
+                ContentDataSource(App.instance),
+                dataSpec.buildUpon().setUri(LocalBrowser.contentUri(App.instance, source.uri, path)).build(),
+            )
         }
     }
 

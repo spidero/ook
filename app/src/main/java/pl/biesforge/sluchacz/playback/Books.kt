@@ -98,7 +98,7 @@ object BookDownloader {
         cancel()
         val app = ctx.applicationContext
         job = App.scope.launch(Dispatchers.IO) {
-            val ds = PlayerCache.dataSourceFactory(app).createDataSource()
+            val ds = PlayerCache.cacheDataSourceFactory(app).createDataSource()
             try {
                 uris.forEachIndexed { i, u ->
                     ensureActive()

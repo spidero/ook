@@ -23,6 +23,7 @@ object Remote {
         SourceType.HTTP -> HttpBrowser
         SourceType.WEBDAV -> WebDavBrowser
         SourceType.FTP, SourceType.FTPS -> FtpBrowser
+        SourceType.LOCAL -> LocalBrowser
     }
 
     /** Buduje prawdziwy URL http(s) dla zdekodowanej ścieżki (koduje spacje, polskie znaki itd.). */
