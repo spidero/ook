@@ -26,7 +26,7 @@ from pyftpdlib.ioloop import IOLoop
 from pyftpdlib.servers import FTPServer
 
 PKG = "pl.biesforge.ook"
-HOST = "10.0.2.2"  # the emulator's alias for the host machine
+HOST = "10.0.2.2"  # the emulator's alias for the host loopback interface
 OUT = Path("smoke-results")
 
 
@@ -77,7 +77,7 @@ class WebHandler(http.server.SimpleHTTPRequestHandler):
 
 def start_servers(root, tmp):
     web = http.server.ThreadingHTTPServer(
-        ("0.0.0.0", 8000), functools.partial(WebHandler, directory=str(root)))
+        ("127.0.0.1", 8000), functools.partial(WebHandler, directory=str(root)))
     threading.Thread(target=web.serve_forever, daemon=True).start()
 
     cert = tmp / "cert.pem"
@@ -91,7 +91,7 @@ def start_servers(root, tmp):
         attrs = {"authorizer": auth, "masquerade_address": HOST}
         if base is TLS_FTPHandler:
             attrs["certfile"] = str(cert)
-        server = FTPServer(("0.0.0.0", port), type(f"Handler{port}", (base,), attrs), ioloop=IOLoop())
+        server = FTPServer(("127.0.0.1", port), type(f"Handler{port}", (base,), attrs), ioloop=IOLoop())
         threading.Thread(target=server.serve_forever, daemon=True).start()
 
 
@@ -263,7 +263,7 @@ def main():
     finally:
         log = adb("logcat", "-d", check=False).decode(errors="replace")
         (OUT / "logcat.txt").write_text(log)
-        crash = [l for l in log.splitlines() if "AndroidRuntime" in l]
+        crash = [l for l in log.splitlines() if " E AndroidRuntime" in l]
         print("\n".join(crash[-40:]))
 
 
