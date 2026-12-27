@@ -208,11 +208,28 @@ def add_source(name, chip, url):
     tap("Save")
 
 
+def check_book_landscape():
+    """All files must be reachable by scrolling on a low screen."""
+    shell("settings put system user_rotation 1")
+    time.sleep(3)
+    screenshot("book-landscape")
+    shell("input swipe 1200 800 1200 300 500")
+    time.sleep(1)
+    screenshot("book-landscape-scrolled")
+    if height("02.wav") < 30:
+        raise RuntimeError("file list is not reachable in landscape")
+    shell("input swipe 1200 400 1200 1000 500")
+    shell("settings put system user_rotation 0")
+    time.sleep(3)
+
+
 def play_source(name):
     tap(name)
     tap("Test Book")
     find("01.wav")
     screenshot(f"{name}-book")
+    if name == "web":
+        check_book_landscape()
     tap("Play from beginning")
     position = wait_playing()
     print(f"  {name}: playing, position {position} ms")

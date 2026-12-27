@@ -157,66 +157,68 @@ fun BrowseScreen(
                 Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp))
             }
 
-            if (files.isNotEmpty()) {
-                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    BookArtwork(
-                        progress = progress,
-                        source = source,
-                        folder = path,
-                        coverPath = coverPath,
-                        modifier = Modifier.fillMaxWidth().height(160.dp),
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Button(
-                            enabled = controller != null,
-                            onClick = {
-                                controller?.let { Books.play(it, source, path, filePaths, null, coverPath); onPlaying() }
-                            },
-                        ) {
-                            Icon(Icons.Default.PlayArrow, null)
-                            Text(
-                                if (progress != null && (progress.index > 0 || progress.positionMs > 0))
-                                    stringResource(R.string.continue_chapter, progress.index + 1, files.size, formatTime(progress.positionMs))
-                                else stringResource(R.string.play_from_start),
-                            )
-                        }
-                    }
-                    if (source.type == SourceType.LOCAL) {
-                        Text(stringResource(R.string.local_folder_available), color = MaterialTheme.colorScheme.secondary)
-                    } else {
-                        val dl = download?.takeIf { it.bookKey == bookKey }
-                        when {
-                            dl != null && dl.running -> {
-                                Text(stringResource(R.string.downloading_progress, dl.done + 1, dl.total, formatBytes(dl.currentBytes)))
-                                LinearProgressIndicator(
-                                    progress = { dl.done.toFloat() / dl.total },
-                                    modifier = Modifier.fillMaxWidth(),
-                                )
-                                TextButton(onClick = { BookDownloader.cancel() }) { Text(stringResource(R.string.download_cancel)) }
-                            }
-                            cached.size == files.size -> Text(
-                                stringResource(R.string.full_book_cached),
-                                color = MaterialTheme.colorScheme.secondary,
-                            )
-                            else -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(onClick = {
-                                    App.progress.saveBook(bookKey, source.id, path, Books.titleOf(source, path), filePaths, coverPath)
-                                    BookDownloader.start(ctx, bookKey, filePaths.map { SourceUris.of(source.id, it) }, coverPath)
-                                }) {
-                                    Icon(Icons.Default.Download, null)
-                                    Text(" " + stringResource(R.string.download_to_cache, cached.size, files.size))
-                                }
-                            }
-                        }
-                        dl?.error?.let { Text(stringResource(R.string.download_error, it), color = MaterialTheme.colorScheme.error) }
-                    }
-                }
-            }
-
             if (entries == null && error == null) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             } else {
                 LazyColumn(Modifier.fillMaxSize()) {
+                    // The header scrolls with the files, so the list stays reachable in landscape.
+                    if (files.isNotEmpty()) {
+                        item(key = "header") {
+                            Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                BookArtwork(
+                                    progress = progress,
+                                    source = source,
+                                    folder = path,
+                                    coverPath = coverPath,
+                                    modifier = Modifier.fillMaxWidth().height(160.dp),
+                                )
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Button(
+                                        enabled = controller != null,
+                                        onClick = {
+                                            controller?.let { Books.play(it, source, path, filePaths, null, coverPath); onPlaying() }
+                                        },
+                                    ) {
+                                        Icon(Icons.Default.PlayArrow, null)
+                                        Text(
+                                            if (progress != null && (progress.index > 0 || progress.positionMs > 0))
+                                                stringResource(R.string.continue_chapter, progress.index + 1, files.size, formatTime(progress.positionMs))
+                                            else stringResource(R.string.play_from_start),
+                                        )
+                                    }
+                                }
+                                if (source.type == SourceType.LOCAL) {
+                                    Text(stringResource(R.string.local_folder_available), color = MaterialTheme.colorScheme.secondary)
+                                } else {
+                                    val dl = download?.takeIf { it.bookKey == bookKey }
+                                    when {
+                                        dl != null && dl.running -> {
+                                            Text(stringResource(R.string.downloading_progress, dl.done + 1, dl.total, formatBytes(dl.currentBytes)))
+                                            LinearProgressIndicator(
+                                                progress = { dl.done.toFloat() / dl.total },
+                                                modifier = Modifier.fillMaxWidth(),
+                                            )
+                                            TextButton(onClick = { BookDownloader.cancel() }) { Text(stringResource(R.string.download_cancel)) }
+                                        }
+                                        cached.size == files.size -> Text(
+                                            stringResource(R.string.full_book_cached),
+                                            color = MaterialTheme.colorScheme.secondary,
+                                        )
+                                        else -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            OutlinedButton(onClick = {
+                                                App.progress.saveBook(bookKey, source.id, path, Books.titleOf(source, path), filePaths, coverPath)
+                                                BookDownloader.start(ctx, bookKey, filePaths.map { SourceUris.of(source.id, it) }, coverPath)
+                                            }) {
+                                                Icon(Icons.Default.Download, null)
+                                                Text(" " + stringResource(R.string.download_to_cache, cached.size, files.size))
+                                            }
+                                        }
+                                    }
+                                    dl?.error?.let { Text(stringResource(R.string.download_error, it), color = MaterialTheme.colorScheme.error) }
+                                }
+                            }
+                        }
+                    }
                     itemsIndexed(visibleEntries, key = { _, e -> e.path }) { _, e ->
                         if (e.isDir) {
                             ListItem(
