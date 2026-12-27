@@ -132,6 +132,26 @@ def tap(label):
     time.sleep(1)
 
 
+def tap_book(title, timeout=30):
+    """Taps a book in the folder list, never the same title in the mini player."""
+    end = time.time() + timeout
+    while True:
+        screen = nodes()
+        controls = [bounds(n) for n in screen if n.get("content-desc") == "Play/pause"]
+        for n in screen:
+            if n.get("text") != title:
+                continue
+            x1, y1, x2, y2 = bounds(n)
+            if any(y1 < bottom and y2 > top for _, top, _, bottom in controls):
+                continue  # on the mini player row: the folder list is still loading
+            shell(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+            time.sleep(1)
+            return
+        if time.time() > end:
+            raise RuntimeError(f"not in the folder list: {title!r}")
+        time.sleep(1)
+
+
 def height(label):
     _, y1, _, y2 = bounds(find(label))
     return y2 - y1
@@ -225,7 +245,7 @@ def check_book_landscape():
 
 def play_source(name):
     tap(name)
-    tap("Test Book")
+    tap_book("Test Book")
     find("01.wav")
     screenshot(f"{name}-book")
     if name == "web":
