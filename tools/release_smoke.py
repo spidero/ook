@@ -132,6 +132,11 @@ def tap(label):
     time.sleep(1)
 
 
+def height(label):
+    _, y1, _, y2 = bounds(find(label))
+    return y2 - y1
+
+
 def keyboard_shown():
     return "mInputShown=true" in shell("dumpsys input_method")
 
@@ -171,6 +176,8 @@ def check_alive():
 
 def add_source(name, chip, url):
     tap("Add source")
+    if height("Local folder") > 1.5 * height("FTP"):
+        raise RuntimeError("source type label wraps")
     tap(chip)
     for label, value in (("Name", name), ("Address", url)):
         tap(label)
@@ -213,7 +220,9 @@ def main():
     make_book(root)
     start_servers(root, tmp)
 
-    adb("install", "-r", sys.argv[1])
+    adb("uninstall", PKG, check=False)  # start without data from an earlier run
+    adb("install", sys.argv[1])
+    shell("settings put system accelerometer_rotation 0; settings put system user_rotation 0")
     shell(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS")
     shell("settings put secure show_ime_with_hard_keyboard 1")
     adb("logcat", "-c")
@@ -251,9 +260,14 @@ def main():
 
         print("landscape")
         launch()
-        shell("settings put system accelerometer_rotation 0; settings put system user_rotation 1")
+        shell("settings put system user_rotation 1")
         time.sleep(3)
         screenshot("landscape")
+        for label in ("Play/pause", "Next chapter", "Sleep timer", "1. 01"):
+            find(label, timeout=5)
+        tap("Play/pause")
+        wait_playing(minimum=0, timeout=10)
+        shell("cmd media_session dispatch pause")
         check_alive()
         print("OK")
     except Exception:
