@@ -174,6 +174,24 @@ def check_alive():
 
 # --- scenario ---
 
+def enter_text(label, value):
+    """Types into the focused field; a slow emulator can garble keys while the keyboard opens."""
+    for _ in range(10):
+        if keyboard_shown():
+            break
+        time.sleep(1)
+    for attempt in range(3):
+        time.sleep(1 + attempt)
+        shell(f"input text '{value}'")
+        time.sleep(1)
+        typed = [n.get("text") for n in nodes() if n.get("focused") == "true"]
+        if value in typed:
+            return
+        print(f"  {label}: expected {value!r}, got {typed}, retrying")
+        shell("input keyevent KEYCODE_MOVE_END " + "KEYCODE_DEL " * 60)
+    raise RuntimeError(f"{label}: text was not entered")
+
+
 def add_source(name, chip, url):
     tap("Add source")
     if height("Local folder") > 1.5 * height("FTP"):
@@ -181,10 +199,7 @@ def add_source(name, chip, url):
     tap(chip)
     for label, value in (("Name", name), ("Address", url)):
         tap(label)
-        shell(f"input text '{value}'")
-        time.sleep(1)
-        if not any(n.get("text") == value for n in nodes()):
-            raise RuntimeError(f"{label}: text was not entered")
+        enter_text(label, value)
     print("  keyboard shown:", keyboard_shown())
     screenshot(f"{name}-form")
     if keyboard_shown():
