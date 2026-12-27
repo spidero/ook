@@ -29,22 +29,6 @@ jobs:
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
 
-      # Signed with the debug key only, to install the R8 build on an emulator
-      - name: Build release APK for the smoke test
-        run: |
-          ./gradlew assembleRelease --stacktrace
-          BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          "$BUILD_TOOLS/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android \
-            --out ook-release-smoke.apk app/build/outputs/apk/release/app-release-unsigned.apk
-          ls -l ook-release-smoke.apk app/build/outputs/apk/debug/*.apk
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: ook-release-smoke
-          path: |
-            ook-release-smoke.apk
-            app/build/outputs/mapping/release/mapping.txt
-
       - name: Prepare Play upload key
         if: startsWith(github.ref, 'refs/tags/v')
         env:
@@ -74,7 +58,6 @@ jobs:
           files: app/build/outputs/bundle/release/*.aab
 
   release-smoke:
-    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -82,9 +65,24 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/download-artifact@v7
+      - uses: actions/setup-java@v5
         with:
-          name: ook-release-smoke
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      # Signed with a throwaway key, to install the R8 build on an emulator
+      - name: Build release APK for the smoke test
+        run: |
+          ./gradlew assembleRelease --stacktrace
+          KEYSTORE="$RUNNER_TEMP/smoke.keystore"
+          keytool -genkeypair -keystore "$KEYSTORE" -storepass android -alias smoke -keyalg RSA \
+            -validity 2 -dname CN=smoke
+          BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-pass pass:android \
+            --out ook-release-smoke.apk app/build/outputs/apk/release/app-release-unsigned.apk
+          ls -l ook-release-smoke.apk
 
       - name: Enable KVM
         run: |
@@ -109,4 +107,6 @@ jobs:
         if: always()
         with:
           name: release-smoke-results
-          path: smoke-results/
+          path: |
+            smoke-results/
+            app/build/outputs/mapping/release/mapping.txt
