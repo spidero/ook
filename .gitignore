@@ -6,3 +6,7 @@ local.properties
 .DS_Store
 captures/
 .kotlin/
+
+# Release smoke test output
+smoke-results/
+__pycache__/
