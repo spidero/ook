@@ -4,8 +4,10 @@ import android.os.Bundle
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,6 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Bedtime
@@ -83,58 +87,86 @@ fun PlayerScreen(controller: MediaController?, s: PlayerSnapshot, onBack: () -> 
             }
             return@Scaffold
         }
-        Column(Modifier.fillMaxSize().padding(pad)) {
-            Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                BookArtwork(progress = currentBook, modifier = Modifier.fillMaxWidth().height(220.dp).padding(bottom = 16.dp))
-                Text(
-                    s.title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center,
-                    maxLines = 2, overflow = TextOverflow.Ellipsis,
-                )
-                Text(stringResource(R.string.chapter_of, s.index + 1, s.count), style = MaterialTheme.typography.bodyMedium)
-                s.error?.let {
-                    Text(stringResource(R.string.error_with_message, it), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
-                }
-
-                SeekBar(controller, s)
-
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    IconButton(onClick = { controller.seekToPreviousMediaItem() }, enabled = s.index > 0) {
-                        Icon(Icons.Default.SkipPrevious, stringResource(R.string.chapter_previous))
-                    }
-                    IconButton(onClick = { controller.seekBack() }, modifier = Modifier.size(56.dp)) {
-                        Icon(Icons.Default.Replay30, stringResource(R.string.seek_back_30), Modifier.size(36.dp))
-                    }
-                    FilledIconButton(
-                        onClick = { controller.togglePlay() },
-                        modifier = Modifier.size(72.dp),
-                        colors = IconButtonDefaults.filledIconButtonColors(),
-                    ) {
-                        if (s.buffering && !s.isPlaying) CircularProgressIndicator(Modifier.size(32.dp))
-                        else Icon(
-                            if (s.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                            stringResource(R.string.action_play_pause), Modifier.size(40.dp),
+        BoxWithConstraints(Modifier.fillMaxSize().padding(pad)) {
+            if (maxWidth > maxHeight && maxHeight < 480.dp) {
+                // Phone in landscape: too low to stack the cover, controls and chapters.
+                Row(Modifier.fillMaxSize()) {
+                    Column(Modifier.weight(1f)) {
+                        BookArtwork(
+                            progress = currentBook,
+                            modifier = Modifier.fillMaxWidth().height(120.dp).padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
                         )
+                        ChapterList(controller, s)
                     }
-                    IconButton(onClick = { controller.seekForward() }, modifier = Modifier.size(56.dp)) {
-                        Icon(Icons.Default.Forward30, stringResource(R.string.seek_forward_30), Modifier.size(36.dp))
-                    }
-                    IconButton(onClick = { controller.seekToNextMediaItem() }, enabled = s.index < s.count - 1) {
-                        Icon(Icons.Default.SkipNext, stringResource(R.string.chapter_next))
+                    Column(
+                        Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        PlayerControls(controller, s)
                     }
                 }
-
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SpeedChip(controller, s.speed)
-                    SleepChip(controller)
+            } else {
+                Column(Modifier.fillMaxSize()) {
+                    Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        BookArtwork(progress = currentBook, modifier = Modifier.fillMaxWidth().height(220.dp).padding(bottom = 16.dp))
+                        PlayerControls(controller, s)
+                    }
+                    HorizontalDivider()
+                    ChapterList(controller, s)
                 }
             }
-            HorizontalDivider()
-            ChapterList(controller, s)
         }
+    }
+}
+
+/** Title, seek bar and buttons; the caller provides the centered column. */
+@Composable
+private fun PlayerControls(controller: MediaController, s: PlayerSnapshot) {
+    Text(
+        s.title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center,
+        maxLines = 2, overflow = TextOverflow.Ellipsis,
+    )
+    Text(stringResource(R.string.chapter_of, s.index + 1, s.count), style = MaterialTheme.typography.bodyMedium)
+    s.error?.let {
+        Text(stringResource(R.string.error_with_message, it), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
+    }
+
+    SeekBar(controller, s)
+
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = { controller.seekToPreviousMediaItem() }, enabled = s.index > 0) {
+            Icon(Icons.Default.SkipPrevious, stringResource(R.string.chapter_previous))
+        }
+        IconButton(onClick = { controller.seekBack() }, modifier = Modifier.size(56.dp)) {
+            Icon(Icons.Default.Replay30, stringResource(R.string.seek_back_30), Modifier.size(36.dp))
+        }
+        FilledIconButton(
+            onClick = { controller.togglePlay() },
+            modifier = Modifier.size(72.dp),
+            colors = IconButtonDefaults.filledIconButtonColors(),
+        ) {
+            if (s.buffering && !s.isPlaying) CircularProgressIndicator(Modifier.size(32.dp))
+            else Icon(
+                if (s.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                stringResource(R.string.action_play_pause), Modifier.size(40.dp),
+            )
+        }
+        IconButton(onClick = { controller.seekForward() }, modifier = Modifier.size(56.dp)) {
+            Icon(Icons.Default.Forward30, stringResource(R.string.seek_forward_30), Modifier.size(36.dp))
+        }
+        IconButton(onClick = { controller.seekToNextMediaItem() }, enabled = s.index < s.count - 1) {
+            Icon(Icons.Default.SkipNext, stringResource(R.string.chapter_next))
+        }
+    }
+
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        SpeedChip(controller, s.speed)
+        SleepChip(controller)
     }
 }
 

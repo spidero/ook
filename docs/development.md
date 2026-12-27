@@ -2,7 +2,7 @@
 
 ## Build
 
-Requirements: Android Studio (Ladybug or newer), or JDK 17 and Android SDK 35. The included Gradle Wrapper downloads Gradle 8.11.1.
+Requirements: Android Studio (Ladybug or newer), or JDK 17 and Android SDK 36. The included Gradle Wrapper downloads Gradle 8.11.1.
 
 ```bash
 ./gradlew assembleDebug
@@ -10,6 +10,8 @@ adb install app/build/outputs/apk/debug/app-debug.apk
 ```
 
 Minimum Android version: 8.0 (API 26).
+
+Release builds are shrunk and obfuscated with R8 (rules in `app/proguard-rules.pro`), so check changes in a release build too. CI installs the release APK on an emulator and runs `tools/release_smoke.py`, which adds HTTP, WebDAV, FTP and FTPS sources and plays a book from each.
 
 ## Add a source
 
